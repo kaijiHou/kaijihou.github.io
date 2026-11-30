@@ -6,6 +6,7 @@ const routes = [
   { path: '/novels', name: 'novels', component: Novels },
   { path: '/my-projects', name: 'my-projects', component: () => import('../views/MyProjects.vue') },
   { path: '/my-projects/hscode', name: 'hscode', component: () => import('../views/Hscode.vue') },
+  { path: '/my-projects/desktop-assistant', name: 'desktop-assistant', component: () => import('../views/DesktopAssistant.vue'), meta: { contentId: 'desktop-assistant-main' } },
   { path: '/hscode', redirect: to => ({ path: '/my-projects/hscode', query: to.query }) },
 ]
 

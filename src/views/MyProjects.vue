@@ -31,9 +31,9 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
       <div class="lab-index"><span><i aria-hidden="true"></i> 软件展台</span><span>{{ String(software.length).padStart(2, '0') }} 个项目 · 点击进入介绍</span></div>
 
       <div class="lab-projects" aria-label="软件项目列表">
-        <RouterLink v-for="item in software" :key="item.path" :to="item.path" class="lab-project-link">
+        <RouterLink v-for="(item, index) in software" :key="item.path" :to="item.path" class="lab-project-link">
           <article class="lab-project">
-            <div class="lab-project-visual" aria-hidden="true"><div class="lab-visual-grid"></div><span class="lab-visual-code">H / WORKSPACE</span><div class="lab-screen"><div class="lab-screen-bar"><span></span><span></span><span></span><small>{{ item.name }} / DESKTOP</small></div><img :src="item.image" alt="" width="1440" height="850" /></div><span class="lab-visual-chip">AGENT × TOOLS</span><div class="lab-scan-line"></div></div>
+            <div class="lab-project-visual" aria-hidden="true"><div class="lab-visual-grid"></div><span class="lab-visual-code">{{ item.visualLabel || 'H / WORKSPACE' }}</span><div class="lab-screen"><div class="lab-screen-bar"><span></span><span></span><span></span><small>{{ item.name }} / DESKTOP</small></div><img :src="item.image" alt="" width="1440" height="850" :loading="index === 0 ? undefined : 'lazy'" /></div><span class="lab-visual-chip">{{ item.visualTag || 'AGENT × TOOLS' }}</span><div class="lab-scan-line"></div></div>
             <header><p class="lab-project-category">{{ item.category }}</p><h2>{{ item.name }}<span aria-hidden="true">↗</span></h2></header>
             <div class="lab-project-description"><p>{{ item.summary }}</p><ul aria-label="项目功能"><li v-for="feature in item.features" :key="feature">{{ feature }}</li></ul></div>
             <footer><span>查看介绍与使用指南</span><span class="lab-entry-arrow" aria-hidden="true">→</span></footer>
