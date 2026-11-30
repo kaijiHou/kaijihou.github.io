@@ -1,0 +1,31 @@
+/* Shared presentation for the two public copies of the app's help documents. */
+:root { color-scheme: light; --bg: #eaf3fa; --surface: #f9fcff; --panel: #f9fcff; --text: #243b4b; --muted: #536c7a; --brand: #1769aa; --accent: #1769aa; --brand-soft: #e3f2fb; --border: #bdd4df; --code-bg: #e6f1f6; }
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+body { background: radial-gradient(ellipse at 100% 0, #d8f3e6, transparent 40%), var(--bg); font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+.web-doc-nav { display: flex; gap: 12px 26px; flex-wrap: wrap; width: min(1080px, calc(100% - 40px)); margin: 24px auto 0; padding: 14px 20px; border: 1px solid var(--border); border-radius: 12px; background: #ffffffb3; font-size: .85rem; }
+.web-doc-nav a { color: #1769aa; padding-block: 6px; text-decoration: none; }
+.web-doc-nav a:hover { text-decoration: underline; }
+body > header { width: min(1080px, calc(100% - 40px)); margin: 22px auto 28px; padding: 34px; background: linear-gradient(115deg, #f6fcff, #e3f2fc 55%, #e4f5eb); border: 1px solid var(--border); border-radius: 20px; color: var(--text); }
+body > header h1 { color: #214e6b; font-size: clamp(1.7rem, 1.1rem + 2vw, 2.6rem); }
+body > header p { color: var(--muted); opacity: 1; }
+body > header .logo { background: #d4ebf7; color: #1769aa; border-color: #accfdd; }
+body > main, body > nav, body > footer { width: min(1080px, calc(100% - 40px)); margin-inline: auto; }
+body > nav { display: flex; gap: 6px 18px; flex-wrap: wrap; padding: 16px 20px; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 12px; background: #f6fbff; }
+body > nav a { padding: 6px 8px; color: var(--brand); font-size: .85rem; }
+body section { background: linear-gradient(120deg, #f5fbff, #f9fcff 65%, #f0faf5); border: 1px solid var(--border); box-shadow: 0 8px 24px #24658209; border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+body section h2 { font-size: 1.3rem; color: #216b86; }
+body section p, body li, body td { overflow-wrap: anywhere; }
+body .card { background: #edf7fc; border: 1px solid #bfd9e6; }
+body .card b { color: #235a75; }
+body th { background: #e3f2f9; }
+body tr th:first-child { width: 32% !important; }
+body footer { background: none; color: var(--muted); padding-block: 20px 36px; font-size: .8rem; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #1769aa; outline-offset: 4px; }
+@media (max-width: 600px) {
+  body > header { padding: 24px 20px; }
+  body section { padding: 21px 18px; }
+  body .grid { grid-template-columns: 1fr; }
+  body table { font-size: .8rem; }
+  body th, body td { padding: 10px 7px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

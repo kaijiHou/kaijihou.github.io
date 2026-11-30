@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSCode 产品文档</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1c2128;
+    --muted: #5c6670;
+    --brand: #1663d9;
+    --brand-soft: #e8f0fd;
+    --border: #e3e7ec;
+    --code-bg: #eef1f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181d;
+      --surface: #1b2026;
+      --text: #e6eaf0;
+      --muted: #9aa5b1;
+      --brand: #5b9bff;
+      --brand-soft: #1d2a3d;
+      --border: #2a323c;
+      --code-bg: #232a33;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+  }
+  header {
+    background: linear-gradient(135deg, #0b2a66 0%, #1663d9 55%, #3f8cff 100%);
+    color: #fff;
+    padding: 56px 24px 48px;
+    text-align: center;
+  }
+  header .logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px; height: 72px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.28);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 10px rgba(0,0,0,.35);
+    margin-bottom: 18px;
+  }
+  header h1 { margin: 0 0 10px; font-size: 30px; }
+  header p { margin: 0 auto; max-width: 640px; opacity: .92; font-size: 15px; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+  nav {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin: -28px auto 36px; max-width: 860px; padding: 0 24px;
+  }
+  nav a {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--brand);
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgba(15,30,60,.06);
+  }
+  nav a:hover { border-color: var(--brand); }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 22px;
+    scroll-margin-top: 20px;
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2::before {
+    content: "";
+    width: 6px; height: 20px;
+    border-radius: 3px;
+    background: var(--brand);
+    display: inline-block;
+  }
+  h3 { margin: 20px 0 8px; font-size: 15.5px; }
+  p, li { font-size: 14.5px; color: var(--text); }
+  .muted { color: var(--muted); font-size: 13.5px; }
+  ul { padding-left: 22px; margin: 8px 0; }
+  li { margin: 5px 0; }
+  code {
+    background: var(--code-bg);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-family: Consolas, "JetBrains Mono", monospace;
+    font-size: 13px;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+  th { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: var(--bg);
+  }
+  .card b { display: block; margin-bottom: 6px; color: var(--brand); font-size: 14.5px; }
+  .card span { font-size: 13.5px; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 0 24px 48px; }
+  kbd {
+    border: 1px solid var(--border); border-bottom-width: 2px;
+    border-radius: 5px; padding: 1px 6px; font-size: 12px;
+    background: var(--code-bg);
+  }
+</style>
+<link rel="stylesheet" href="/hscode/docs.css" />
+</head>
+<body><div class="web-doc-nav"><a href="/#/hscode">← HSCode 专页</a><a href="/hscode/guide.html">产品文档</a><a href="/hscode/updates.html">更新内容</a></div>
+
+<header>
+  <div class="logo">H</div>
+  <h1>HSCode 产品文档</h1>
+  <p>HSCode 是一款面向开发者的桌面智能编程助手：在同一个工作区里完成对话编程、代码审查、终端执行、浏览器验证与网络诊断。</p>
+</header>
+
+<nav>
+  <a href="#intro">产品简介</a>
+  <a href="#features">核心功能</a>
+  <a href="#quickstart">快速上手</a>
+  <a href="#models">模型与密钥</a>
+  <a href="#privacy">数据与隐私</a>
+  <a href="#faq">常见问题</a>
+  <a href="#feedback">反馈与支持</a>
+</nav>
+
+<main>
+
+<section id="intro">
+  <h2>产品简介</h2>
+  <p>HSCode 将智能体对话与真实开发环境结合：智能体可以直接读写你的项目文件、运行命令、启动终端、打开浏览器验证页面，并把过程完整呈现在会话流中。文件与工具操作在本机执行；使用在线模型时，选取的代码片段、消息和工具结果会作为上下文发送到你配置的模型服务。</p>
+  <p class="muted">以下按 Windows 桌面版入口说明；其他平台与不同安装版本的功能可能有差异。</p>
+</section>
+
+<section id="features">
+  <h2>核心功能</h2>
+  <div class="grid">
+    <div class="card"><b>会话编程</b><span>用自然语言描述任务，智能体规划步骤、修改代码并汇报结果；支持自动继续、任务队列与后台执行。</span></div>
+    <div class="card"><b>代码审查（Git）</b><span>查看当前工作区文件变更、逐文件审阅差异，配合智能体完成修复与提交。</span></div>
+    <div class="card"><b>终端</b><span>直接运行命令并查看输出，长任务转入后台，随时可停止或恢复。</span></div>
+    <div class="card"><b>内置浏览器</b><span>浏览网页、预览本地应用，智能体可读取页面内容进行验证与调试。</span></div>
+    <div class="card"><b>会话统计</b><span>侧栏实时展示对话轮数、Token 用量、上下文占比与运行状态，数据缺失时如实显示。</span></div>
+    <div class="card"><b>网络抓包</b><span>捕获本机 TCP/UDP/ICMP 数据包与协议详情，排查接口与连通性问题。</span></div>
+    <div class="card"><b>自动化与工作流</b><span>自动化负责“什么时候做”（定时触发），工作流负责“怎么做”（保存可复用的执行脚本）。</span></div>
+    <div class="card"><b>插件扩展</b><span>通过插件市场安装文档、表格、浏览器操作等扩展能力，管理页可随时启用或停用。</span></div>
+  </div>
+</section>
+
+<section id="quickstart">
+  <h2>快速上手</h2>
+  <ul>
+    <li><b>选择项目</b>：启动后在欢迎页选择一个本地文件夹作为工作区，项目操作以该目录为工作区；“打开文件”也支持独立查看本机文档，请注意授权范围。</li>
+    <li><b>发起任务</b>：在输入框用中文或英文描述你想完成的事，例如 <code>修复登录接口的超时问题</code>，需要先看计划时请在任务中明确说明，并选择适当的确认模式。</li>
+    <li><b>过程可控</b>：每一步工具调用都会展示；不放心可以切换为逐条确认模式，随时可以停止。</li>
+    <li><b>查看统计</b>：右侧状态栏底部展开“会话统计”，了解本轮对话的轮数与 Token 消耗。</li>
+    <li><b>快捷键</b>：<kbd>Enter</kbd> 发送，<kbd>Shift</kbd>+<kbd>Enter</kbd> 换行；更多快捷键见设置。</li>
+  </ul>
+</section>
+
+<section id="models">
+  <h2>模型与密钥</h2>
+  <ul>
+    <li>打开 <b>设置 → 模型</b>，选择要使用的模型供应商并填入对应的 API Key，密钥保存在本机配置中，并用于向所配置模型服务发起鉴权请求；请确认服务地址可信。</li>
+    <li>不同会话可以选用不同模型；切换会话后模型设置互不影响。</li>
+    <li>如果请求报鉴权错误，请检查 Key 是否有效、是否有对应模型的调用权限，以及网络代理设置。</li>
+  </ul>
+</section>
+
+<section id="privacy">
+  <h2>数据与隐私</h2>
+  <ul>
+    <li>会话、配置与凭据由本机数据目录管理，不应放入安装包或公开网页；模型请求仍会向所配置的服务发送必要上下文。</li>
+    <li>反馈功能在本地生成文件（zip 或 markdown），由你自行决定是否发送，产品不做自动上传。</li>
+    <li>卸载不影响数据目录；如需彻底清理，请手动删除数据目录。</li>
+  </ul>
+</section>
+
+<section id="faq">
+  <h2>常见问题</h2>
+  <table>
+    <tr><th style="width:38%">问题</th><th>处理方式</th></tr>
+    <tr><td>任务执行到一半卡住了</td><td>点击会话中的“停止”中断当前步骤，然后补充信息让智能体继续；后台任务可在进程区查看。</td></tr>
+    <tr><td>报“上下文不足”</td><td>开启新会话，或在设置中调整上下文压缩策略；会话统计可查看当前上下文占比。</td></tr>
+    <tr><td>终端命令执行失败</td><td>查看终端区完整输出；先核对命令、工作目录和所需权限；不要仅为绕过报错而扩大权限。</td></tr>
+    <tr><td>浏览器页面打不开</td><td>检查网络与代理设置；企业内网环境请联系管理员放行对应域名。</td></tr>
+    <tr><td>换了电脑数据怎么办</td><td>个人换机前先备份，再按目标版本的迁移方式处理；加密凭据可能需要重新填写。给其他人安装时不要复制你的数据库、会话或密钥。</td></tr>
+  </table>
+</section>
+
+<section id="feedback">
+  <h2>反馈与支持</h2><p class="muted">更多图文步骤、模型记录解释与常见问题见 <a href="/#/hscode?section=guide">HSCode 操作指南</a>。分享本地反馈文件前请检查敏感内容；反馈入口以所装版本为准。</p>
+  <ul>
+    <li><b>产品文档</b>：即当前页面，离线可用。</li>
+    <li><b>给产品提需求</b>：填写后内容会保存为本地文件，按提示把文件发给产品团队即可。</li>
+    <li><b>问题上报</b>：填写描述并附截图后，会生成一个包含全部内容的 zip 包，同样保存在本地。</li>
+    <li><b>联系作者</b>：通过帮助菜单中的入口获取联系方式。</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>HSCode 产品文档 · 公开网页版核对于 2026.11.30 · 基于应用随附 HTML 整理 · 不包含私人数据</footer>
+
+</body>
+</html>
