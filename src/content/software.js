@@ -18,4 +18,14 @@ export const software = [
     visualLabel: 'PET / DESKTOP',
     visualTag: 'FILES × REMINDERS',
   },
+  {
+    name: 'EasySSH',
+    category: 'SSH 远程开发工作台',
+    path: '/my-projects/easyssh',
+    summary: '把远程终端、文件编辑、GPU 状态和任务日志放在同一处。连接服务器，也看清工作如何运行。',
+    features: ['远程终端', '文件编辑', 'GPU 状态', '实时日志'],
+    image: '/easyssh/workspace.svg',
+    visualLabel: 'SSH / WORKSPACE',
+    visualTag: 'TERMINAL × FILES',
+  },
 ]

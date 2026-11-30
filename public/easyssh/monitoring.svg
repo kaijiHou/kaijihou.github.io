@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="850" viewBox="0 0 1440 850" role="img" aria-labelledby="title desc">
+<title id="title">EasySSH 状态与日志 · 合成界面示意</title><desc id="desc">虚构 GPU 显存和使用率、实时日志与任务状态。非实机截图，非性能数据。</desc>
+<rect width="1440" height="850" rx="20" fill="#e3f2ee"/><rect x="28" y="28" width="1384" height="780" rx="12" fill="#1b2027" stroke="#526575"/>
+<path d="M40 28h1360q12 0 12 12v60H28V40q0-12 12-12" fill="#29313b"/>
+<g font-family="Segoe UI,Arial,sans-serif" font-size="22" fill="#d8e9f2"><text x="54" y="73" font-weight="700">EasySSH</text><text x="225" y="73">DEMO LAB</text><text x="420" y="73" fill="#80dfbd">● Connected</text><text x="655" y="73">GPU</text><text x="761" y="73">Tasks</text><text x="1121" y="73" font-size="16" fill="#a7bdcd">SYNTHETIC DEMO</text></g>
+<path d="M888 100v708" stroke="#4c5d6c"/>
+<rect x="49" y="119" width="210" height="41" rx="5" fill="#334451"/><text x="66" y="147" fill="#b6e7d1" font-family="Segoe UI,Arial,sans-serif" font-size="20">● demo-training.log</text>
+<g font-family="Segoe UI,Arial,sans-serif" font-size="19" fill="#abc5d8"><text x="296" y="147">Follow</text><text x="390" y="147">Pause</text><text x="481" y="147">Clear</text><text x="565" y="147">Stop</text></g>
+<g font-family="Consolas,monospace" font-size="23" fill="#bad1e1"><text x="58" y="222">[demo] training started</text><text x="58" y="273">epoch 1/3   loss=0.82</text><text x="58" y="324">epoch 2/3   loss=0.61</text><text x="58" y="375">epoch 3/3   loss=0.47</text><text x="58" y="426" fill="#8edbbb">[demo] sample output ready</text><text x="58" y="477" fill="#8edbbb">[demo] completed successfully</text></g>
+<path d="M28 556h860" stroke="#4c5d6c"/><text x="56" y="604" fill="#b9d8ed" font-family="Segoe UI,Arial,sans-serif" font-size="20">Tasks / DEMO TRAINING</text>
+<rect x="53" y="630" width="802" height="132" rx="9" fill="#252e38" stroke="#415464"/>
+<g font-family="Segoe UI,Arial,sans-serif" font-size="22"><text x="77" y="670" fill="#dce9f1">Demo task</text><text x="77" y="721" fill="#9fb6c8">PID 12345 · Elapsed 00:12</text><rect x="648" y="652" width="179" height="43" rx="7" fill="#23453c"/><text x="668" y="682" fill="#a5e6c8">Exited 0</text></g>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="921" y="149" fill="#e0edf6" font-size="23">GPU Status</text><text x="921" y="191" fill="#9ebacc" font-size="19">Auto Refresh   5s ⌄</text></g>
+<rect x="912" y="216" width="473" height="265" rx="11" fill="#252e38" stroke="#425767"/>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="937" y="260" fill="#d9e8f2" font-size="23">GPU 0 / Demo GPU</text><text x="937" y="309" fill="#a9c6d8" font-size="20">Memory</text><text x="1142" y="309" fill="#dbeef7" font-size="20">2 / 24 GiB</text><rect x="938" y="329" width="420" height="7" rx="3" fill="#3c4d5c"/><rect x="938" y="329" width="35" height="7" rx="3" fill="#69c9e4"/><text x="937" y="383" fill="#a9c6d8" font-size="20">Utilization</text><text x="1231" y="383" fill="#dbeef7" font-size="20">8%</text><text x="937" y="438" fill="#a9c6d8" font-size="20">Temperature</text><text x="1231" y="438" fill="#dbeef7" font-size="20">32°C</text></g>
+<rect x="912" y="507" width="473" height="213" rx="11" fill="#252e38" stroke="#425767"/><g font-family="Segoe UI,Arial,sans-serif"><text x="937" y="552" fill="#d9e8f2" font-size="23">GPU 1 / Demo GPU</text><text x="937" y="607" fill="#9fe0c0" font-size="21">● Idle</text><text x="937" y="662" fill="#a9c6d8" font-size="20">No running processes</text></g>
+<text x="40" y="836" font-family="Segoe UI,Arial,sans-serif" font-size="17" fill="#446b7c">FICTIONAL METRICS · LAYOUT ILLUSTRATION · NOT A BENCHMARK</text>
+</svg>
