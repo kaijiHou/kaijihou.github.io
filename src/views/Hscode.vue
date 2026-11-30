@@ -1,7 +1,7 @@
 <script setup>
 import { nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { hscodeUpdates, hscodeGuides, hscodeFaqs } from '../content/hscode'
+import { hscodeVersion, hscodeUpdates, hscodeGuides, hscodeFaqs } from '../content/hscode'
 
 defineEmits(['preview-image'])
 const route = useRoute()
@@ -49,7 +49,7 @@ onUnmounted(() => { document.title = previousTitle })
         </aside>
       </section>
 
-      <div class="hs-intro-note"><strong>这里是文档，不是在线客户端。</strong><span>内容核对至 2026.11.30；功能以所装版本为准，待打包项单独标注。</span></div>
+      <div class="hs-intro-note"><strong>当前交付：{{ hscodeVersion.label }} · {{ hscodeVersion.deliveredOn }}</strong><span>核对至 {{ hscodeVersion.checkedOn }}；相同版本号请按交付日期区分。</span></div>
 
       <nav class="hs-toc" aria-label="HSCode 页面目录">
         <a v-for="[id, label] in sections" :key="id" :href="'#/my-projects/hscode?section=' + id" :aria-current="(route.query.section || 'overview') === id ? 'location' : undefined">{{ label }}</a>
@@ -62,16 +62,16 @@ onUnmounted(() => { document.title = previousTitle })
       </section>
 
       <figure class="hs-showcase">
-        <div class="hs-figure-top"><span>工作区一览</span><span>首页 / 快捷操作 / 用量与健康</span></div>
+        <div class="hs-figure-top"><span>历史界面示例 · 2026.11.25</span><span>首页 / 快捷操作 / 用量与健康</span></div>
         <button @click="$emit('preview-image', '/hscode/workspace.png', 'HSCode 首页：输入区、四个快捷入口与状态栏（隔离演示环境）')" aria-label="放大 HSCode 首页截图"><img src="/hscode/workspace.png" alt="HSCode 首页的输入框、继续对话、打开文件、搜索项目和最近文件入口" width="1440" height="850" fetchpriority="high" /></button>
-        <figcaption>隔离环境的界面示例，不含真实会话或模型配置；界面文案及读数以实际版本为准。<span>点击放大 ↗</span></figcaption>
+        <figcaption>早期隔离演示截图，不含真实会话；最新主句、书签与编辑能力以 11.28 更新说明为准。<span>点击放大 ↗</span></figcaption>
       </figure>
 
       <section id="hs-updates" class="hs-block" aria-labelledby="hs-updates-title">
         <div class="hs-section-heading"><div><p class="hs-eyebrow">WHAT'S CHANGED</p><h2 id="hs-updates-title">每次改进，都有迹可循。</h2><p>按功能批次整理，每个变化用一句话说明。</p></div><a href="/hscode/updates.html" class="text-link">完整更新清单 ↗</a></div>
         <div class="hs-release-list">
-          <article v-for="(release, index) in hscodeUpdates" :key="release.date" class="hs-release">
-            <div class="hs-release-meta"><time :datetime="release.date">{{ release.date.replaceAll('-', '.') }}</time><span>{{ release.label }}</span><span class="hs-status" :class="{ 'hs-status--review': index === 0 }">{{ release.status }}</span></div>
+          <article v-for="release in hscodeUpdates" :key="release.date" class="hs-release">
+            <div class="hs-release-meta"><time :datetime="release.date">{{ release.date.replaceAll('-', '.') }}</time><span>{{ release.label }}</span><span class="hs-status" :class="{ 'hs-status--review': release.status.includes('待') }">{{ release.status }}</span></div>
             <div class="hs-release-body"><h3>{{ release.title }}</h3><p>{{ release.intro }}</p>
               <ul><li v-for="[title, text] in release.items" :key="title"><strong>{{ title }}</strong><span>{{ text }}</span></li></ul>
             </div>
@@ -97,7 +97,7 @@ onUnmounted(() => { document.title = previousTitle })
 
       <section id="hs-documents" class="hs-block hs-documents" aria-labelledby="hs-documents-title">
         <div class="hs-section-heading"><div><p class="hs-eyebrow">KEEP THESE CLOSE</p><h2 id="hs-documents-title">文档，都放在这里。</h2><p>应用内两份 HTML 帮助文档的公开网页版，随时可以分享。</p></div></div>
-        <div class="hs-doc-links"><a href="/hscode/guide.html"><span>使用前，从这里开始</span><strong>HSCode 产品文档 <span aria-hidden="true">↗</span></strong><p>快速上手、模型配置、核心功能与隐私说明。</p></a><a href="/hscode/updates.html"><span>了解每一项变化</span><strong>HSCode 更新内容 <span aria-hidden="true">↗</span></strong><p>一项功能一句话，区分已合入与待打包的改进。</p></a></div>
+        <div class="hs-doc-links"><a href="/hscode/guide.html"><span>使用前，从这里开始</span><strong>HSCode 产品文档 <span aria-hidden="true">↗</span></strong><p>快速上手、模型配置、核心功能与隐私说明。</p></a><a href="/hscode/updates.html"><span>了解每一项变化</span><strong>HSCode 更新内容 <span aria-hidden="true">↗</span></strong><p>一项功能一句话，按日期核对当前交付与历史改进。</p></a></div>
         <p class="hs-doc-note">文档基于应用内 HTML 与开发台账整理，不包含私人数据、内部路径或安装包。网页更新不代表客户端自动升级。</p>
       </section>
 

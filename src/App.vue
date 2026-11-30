@@ -50,6 +50,9 @@ async function navigate(id) {
   activeSection.value = id
 }
 function skipContent() { document.getElementById(contentId.value)?.focus() }
+function focusSoftwareContent() {
+  if (isProjectsPage.value) document.getElementById(contentId.value)?.focus({ preventScroll: true })
+}
 function openImage(src, alt) {
   selectedImage.value = { src, alt }
   imageDialog.value.showModal()
@@ -118,7 +121,11 @@ onUnmounted(() => {
     </div>
   </dialog>
 
-  <router-view v-if="!isHomePage" @preview-image="openImage" />
+  <router-view v-if="!isHomePage" v-slot="{ Component }">
+    <Transition :name="isProjectsPage ? (route.path === '/my-projects' ? 'software-back' : 'software-forward') : ''" mode="out-in" @after-enter="focusSoftwareContent">
+      <component :is="Component" :key="route.path" @preview-image="openImage" />
+    </Transition>
+  </router-view>
 
   <main v-else id="main-content" tabindex="-1">
     <div id="top" class="hero-wrap">
@@ -240,3 +247,16 @@ onUnmounted(() => {
   <dialog ref="imageDialog" class="image-dialog" aria-label="图片预览" @click="event => { if (event.target === imageDialog) imageDialog.close() }"><button class="image-dialog-close" @click="imageDialog.close()" aria-label="关闭图片预览" autofocus>关闭 ×</button><img :src="selectedImage.src || undefined" :alt="selectedImage.alt" /><p>{{ selectedImage.alt }}</p></dialog>
   </div>
 </template>
+
+<style>
+.software-forward-enter-active, .software-back-enter-active { transition: opacity .3s ease, transform .36s cubic-bezier(.2,.75,.25,1); }
+.software-forward-leave-active, .software-back-leave-active { transition: opacity .15s ease, transform .15s ease; }
+.software-forward-enter-from { opacity: 0; transform: translateY(16px); }
+.software-forward-leave-to { opacity: 0; transform: translateY(-8px); }
+.software-back-enter-from { opacity: 0; transform: translateY(-16px); }
+.software-back-leave-to { opacity: 0; transform: translateY(8px); }
+@media (prefers-reduced-motion: reduce) {
+  .software-forward-enter-active, .software-back-enter-active, .software-forward-leave-active, .software-back-leave-active { transition: none; }
+  .software-forward-enter-from, .software-forward-leave-to, .software-back-enter-from, .software-back-leave-to { transform: none; opacity: 1; }
+}
+</style>
