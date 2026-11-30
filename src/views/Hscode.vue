@@ -5,7 +5,7 @@ import { hscodeUpdates, hscodeGuides, hscodeFaqs } from '../content/hscode'
 
 defineEmits(['preview-image'])
 const route = useRoute()
-const previousTitle = document.title
+const previousTitle = '侯开纪 — 个人主页 | Kaiji Hou'
 const sections = [
   ['overview', '认识 HSCode'], ['updates', '更新记录'],
   ['guide', '操作指南'], ['faq', '常见问题'], ['documents', '文档入口'],
@@ -29,7 +29,7 @@ onUnmounted(() => { document.title = previousTitle })
 <template>
   <main id="hscode-main" class="hs-page" tabindex="-1">
     <div class="page-width">
-      <div class="hs-breadcrumb"><RouterLink to="/">← 侯开纪的主页</RouterLink><span>产品与实践 / HSCode</span></div>
+      <div class="hs-breadcrumb"><RouterLink to="/my-projects">← 我的项目</RouterLink><span>我的项目 / HSCode</span></div>
 
       <section id="hs-overview" class="hs-hero" aria-labelledby="hs-title">
         <div class="hs-hero-grid" aria-hidden="true"></div>
@@ -37,8 +37,8 @@ onUnmounted(() => { document.title = previousTitle })
           <p class="hs-eyebrow"><span class="hs-signal" aria-hidden="true"></span> HS-AI / DESKTOP AGENT</p>
           <h1 id="hs-title">HSCode<span>让想法进入工作现场。</span></h1>
           <p class="hs-lead">从一句任务，到文件、终端与浏览器里的实际操作。<br class="desktop-break" />在一个工作区里协作，也看清模型与工具做了什么。</p>
-          <div class="hs-hero-actions"><a class="hs-primary" href="#/hscode?section=guide">开始使用 <span aria-hidden="true">↗</span></a><a class="hs-secondary" href="#/hscode?section=updates">看看更新了什么 <span aria-hidden="true">↓</span></a></div>
-          <p class="hs-edition">基于 ZCode 二次开发 <span>·</span> 本地工作区 <span>·</span> 自定义模型</p>
+          <div class="hs-hero-actions"><a class="hs-primary" href="#/my-projects/hscode?section=guide">开始使用 <span aria-hidden="true">↗</span></a><a class="hs-secondary" href="#/my-projects/hscode?section=updates">看看更新了什么 <span aria-hidden="true">↓</span></a></div>
+          <p class="hs-edition">本地工作区 <span>·</span> 自定义模型</p>
         </div>
         <aside class="hs-map" aria-label="HSCode 工作方式">
           <div class="hs-map-head"><span class="hs-mark" aria-hidden="true">H</span><span>一个任务，连接整个工作区<small>从意图到执行，再回到结果</small></span></div>
@@ -52,7 +52,7 @@ onUnmounted(() => { document.title = previousTitle })
       <div class="hs-intro-note"><strong>这里是文档，不是在线客户端。</strong><span>内容核对至 2026.11.30；功能以所装版本为准，待打包项单独标注。</span></div>
 
       <nav class="hs-toc" aria-label="HSCode 页面目录">
-        <a v-for="[id, label] in sections" :key="id" :href="'#/hscode?section=' + id" :aria-current="(route.query.section || 'overview') === id ? 'location' : undefined">{{ label }}</a>
+        <a v-for="[id, label] in sections" :key="id" :href="'#/my-projects/hscode?section=' + id" :aria-current="(route.query.section || 'overview') === id ? 'location' : undefined">{{ label }}</a>
       </nav>
 
       <section class="hs-capabilities" aria-label="核心能力">
@@ -101,7 +101,7 @@ onUnmounted(() => { document.title = previousTitle })
         <p class="hs-doc-note">文档基于应用内 HTML 与开发台账整理，不包含私人数据、内部路径或安装包。网页更新不代表客户端自动升级。</p>
       </section>
 
-      <footer class="hs-footer"><RouterLink to="/">← 返回个人主页</RouterLink><span>HSCode / 基于 ZCode 的桌面 Agent 实践</span><a href="#/hscode?section=overview">回到顶部 ↑</a></footer>
+      <footer class="hs-footer"><RouterLink to="/my-projects">← 返回我的项目</RouterLink><span>HSCode / 桌面 Agent 工作台</span><a href="#/my-projects/hscode?section=overview">回到顶部 ↑</a></footer>
     </div>
   </main>
 </template>

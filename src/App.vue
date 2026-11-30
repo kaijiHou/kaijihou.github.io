@@ -6,9 +6,9 @@ import { site } from './content/site'
 const route = useRoute()
 const router = useRouter()
 const isNovelPage = computed(() => route.path === '/novels')
-const isHscodePage = computed(() => route.path === '/hscode')
+const isProjectsPage = computed(() => route.path.startsWith('/my-projects'))
 const isHomePage = computed(() => route.path === '/')
-const contentId = computed(() => isHomePage.value ? 'main-content' : isNovelPage.value ? 'novel-main' : 'hscode-main')
+const contentId = computed(() => isHomePage.value ? 'main-content' : isNovelPage.value ? 'novel-main' : route.path === '/my-projects' ? 'my-projects-main' : 'hscode-main')
 const menuOpen = ref(false)
 const theme = ref('light')
 const activeSection = ref('')
@@ -22,7 +22,7 @@ const nav = [
   { id: 'experience', label: '工作经历', en: 'Experience' },
   { id: 'publications', label: '论文研究', en: 'Publications' },
   { id: 'projects', label: '项目实践', en: 'Projects' },
-  { id: 'hscode', label: 'HSCode', en: 'Updates & Guide' },
+  { id: 'my-projects', label: '我的项目', en: 'My Projects' },
   { id: 'about', label: '关于我', en: 'About' },
   { id: 'education', label: '教育背景', en: 'Education' },
   { id: 'honors', label: '荣誉奖项', en: 'Honors' },
@@ -34,8 +34,8 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 
 async function navigate(id) {
   closeMenu()
-  if (id === 'hscode') {
-    await router.push('/hscode')
+  if (id === 'my-projects') {
+    await router.push('/my-projects')
     window.scrollTo({ top: 0, behavior: 'instant' })
     return
   }
@@ -103,7 +103,7 @@ onUnmounted(() => {
         <span>{{ site.person.name }}<small>{{ site.person.nameEn }}</small></span>
       </button>
       <nav id="site-nav" class="nav" aria-label="主导航">
-        <button v-for="item in nav" :key="item.id" :class="{ 'is-active': isHscodePage ? item.id === 'hscode' : isNovelPage ? item.id === 'novels' : activeSection === item.id }" :aria-current="(isHscodePage ? item.id === 'hscode' : isNovelPage ? item.id === 'novels' : activeSection === item.id) ? 'page' : undefined" @click="navigate(item.id)">{{ item.label }}</button>
+        <button v-for="item in nav" :key="item.id" :class="{ 'is-active': isProjectsPage ? item.id === 'my-projects' : isNovelPage ? item.id === 'novels' : activeSection === item.id }" :aria-current="(isProjectsPage ? item.id === 'my-projects' : isNovelPage ? item.id === 'novels' : activeSection === item.id) ? 'page' : undefined" @click="navigate(item.id)">{{ item.label }}</button>
         <button class="nav-contact" @click="navigate('contact')">联系我</button>
       </nav>
       <div class="header-tools"><button class="theme-toggle" @click="theme = theme === 'dark' ? 'light' : 'dark'" :aria-label="theme === 'dark' ? '切换浅色外观' : '切换深色外观'" :title="theme === 'dark' ? '切换浅色外观' : '切换深色外观'">{{ theme === 'dark' ? '浅色' : '深色' }}</button><button class="menu-toggle" :aria-expanded="menuOpen" aria-controls="mobile-menu" @click="openMenu">导航 <span aria-hidden="true">≡</span></button></div>
@@ -113,7 +113,7 @@ onUnmounted(() => {
   <dialog id="mobile-menu" ref="menuDialog" class="menu-dialog" aria-label="网站目录" @close="menuOpen = false" @click="event => { if (event.target === menuDialog) closeMenu() }">
     <div class="menu-panel">
       <div class="menu-heading"><span>我的主页</span><button @click="closeMenu" autofocus aria-label="关闭导航">关闭 ×</button></div>
-      <nav class="menu-links" aria-label="手机主导航"><button v-for="item in nav" :key="item.id" :aria-current="(isHscodePage ? item.id === 'hscode' : isNovelPage ? item.id === 'novels' : activeSection === item.id) ? 'page' : undefined" @click="navigate(item.id)"><span>{{ item.label }}</span><small>{{ item.en }}</small></button></nav>
+      <nav class="menu-links" aria-label="手机主导航"><button v-for="item in nav" :key="item.id" :aria-current="(isProjectsPage ? item.id === 'my-projects' : isNovelPage ? item.id === 'novels' : activeSection === item.id) ? 'page' : undefined" @click="navigate(item.id)"><span>{{ item.label }}</span><small>{{ item.en }}</small></button></nav>
       <div class="menu-footer"><a :href="site.person.links.github" target="_blank" rel="noopener noreferrer">GitHub</a><button @click="navigate('contact')">联系我</button></div>
     </div>
   </dialog>

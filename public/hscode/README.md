@@ -5,4 +5,4 @@
 - guide.html / updates.html：由应用随附 HTML 文档整理，公开版本纠正本地存储与在线模型传输的边界，并注明待打包项。源位置为 HSCode 仓库的 packages/desktop/build/hscode/docs/。
 - workspace.png / file-viewer.png：隔离演示环境的合成项目截图，不含真实用户会话；取自现有 home-insight-layout 验收，不代表最新安装包已发布。
 - docs.css：两份独立 HTML 的浅蓝/浅绿公共样式。
-- 统一介绍与操作指南入口：/#/hscode。网页更新不表示客户端自动升级。
+- 统一介绍与操作指南入口：/#/my-projects/hscode。网页更新不表示客户端自动升级。
