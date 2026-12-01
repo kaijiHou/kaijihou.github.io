@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site } from './content/site'
+import { software } from './content/software'
 
 const route = useRoute()
 const router = useRouter()
@@ -12,8 +13,6 @@ const contentId = computed(() => route.meta.contentId || (isHomePage.value ? 'ma
 const menuOpen = ref(false)
 const theme = ref('light')
 const activeSection = ref('')
-const activeProject = ref(0)
-const project = computed(() => site.projects[activeProject.value])
 const showBackTop = ref(false)
 const imageDialog = ref(null)
 const menuDialog = ref(null)
@@ -21,12 +20,10 @@ const selectedImage = ref({ src: '', alt: '' })
 const nav = [
   { id: 'experience', label: '工作经历', en: 'Experience' },
   { id: 'publications', label: '论文研究', en: 'Publications' },
-  { id: 'projects', label: '项目实践', en: 'Projects' },
   { id: 'my-projects', label: '我的项目', en: 'My Projects' },
-  { id: 'about', label: '关于我', en: 'About' },
-  { id: 'education', label: '教育背景', en: 'Education' },
   { id: 'honors', label: '荣誉奖项', en: 'Honors' },
   { id: 'novels', label: '小说创作', en: 'Writing' },
+  { id: 'about', label: '关于我', en: 'About' },
 ]
 const linkLabel = { github: 'GitHub', scholar: 'Scholar', cv: '简历', paper: '阅读论文', code: '代码', project: '项目链接', arxiv: 'arXiv', demo: 'Demo', repo: '仓库' }
 const links = obj => Object.entries(obj ?? {}).filter(([, value]) => typeof value === 'string' && value.trim()).map(([key, href]) => ({ key, href }))
@@ -163,7 +160,7 @@ onUnmounted(() => {
             <h1 id="hero-title">{{ site.person.name }}<span>{{ site.person.nameEn }}</span></h1>
             <p class="hero-role">算法工程师 · 计算机视觉 · 智能系统开发</p>
             <p class="hero-description">聚焦声呐数据显控、视觉目标检测与企业 Agent 开发，<br class="desktop-break" />在 Qt 客户端、视觉算法和大模型应用之间推进工程落地。</p>
-            <p class="hero-education">{{ site.education[0].school }} · {{ site.education[0].degree }}<span>{{ site.person.location }}</span></p>
+            <p class="hero-education">{{ site.person.location }}</p>
             <div class="hero-actions"><a class="hero-contact" :href="'mailto:' + site.person.email">与我联系 <span aria-hidden="true">↗</span></a><a class="hero-github" :href="site.person.links.github" target="_blank" rel="noopener noreferrer">GitHub 代码仓库 <span aria-hidden="true">↗</span></a></div>
           </div>
           <aside class="career-overview" aria-label="工作与研究概览">
@@ -177,9 +174,9 @@ onUnmounted(() => {
             <span class="directory-heading"><span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 8 1m-10 3-1 7m4 3 7-2m3-7-1 4M8 9l7 6"/><circle cx="6" cy="6" r="3"/><circle cx="19" cy="7" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="18" cy="17" r="3"/></svg></span><span class="directory-label">论文研究</span><span class="directory-arrow" aria-hidden="true">↗</span></span>
             <strong>{{ site.publications.length }} <small>篇代表论文</small></strong><p>跨视角定位与多视角生成</p>
           </button>
-          <button class="directory-projects" @click="navigate('projects')">
-            <span class="directory-heading"><span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8l10-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></span><span class="directory-label">项目实践</span><span class="directory-arrow" aria-hidden="true">↗</span></span>
-            <strong>{{ site.projects.length }} <small>个技术项目</small></strong><p>算法研发、软件与系统交付</p>
+          <button class="directory-projects" @click="navigate('my-projects')">
+            <span class="directory-heading"><span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8l10-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></span><span class="directory-label">我的项目</span><span class="directory-arrow" aria-hidden="true">↗</span></span>
+            <strong>{{ software.length }} <small>个技术项目</small></strong><p>算法研发、软件与系统交付</p>
           </button>
           <button class="directory-experience" @click="navigate('experience')">
             <span class="directory-heading"><span class="directory-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12a21 21 0 0 0 18 0m-9 0v4"/></svg></span><span class="directory-label">工作经历</span><span class="directory-arrow" aria-hidden="true">↗</span></span>
@@ -219,24 +216,14 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <section id="projects" class="section" aria-labelledby="projects-title">
-        <div class="section-heading"><div><h2 id="projects-title">项目与工程实践</h2><p>企业项目与个人实践，涵盖算法研发、软件开发与系统交付。</p></div><a class="text-link section-note" :href="site.person.links.github" target="_blank" rel="noopener noreferrer">更多代码 ↗</a></div>
-        <div class="project-board">
-          <div class="project-picker" aria-label="选择项目"><button v-for="(item, index) in site.projects" :key="item.name" :aria-pressed="activeProject === index" :class="{ 'is-active': activeProject === index }" @click="activeProject = index"><span>{{ item.name.split('（')[0] }}</span><span aria-hidden="true">↗</span></button></div>
-          <article class="project-detail" :key="project.name">
-            <button class="project-image" @click="openImage(project.image, project.name)" :aria-label="'放大项目图片：' + project.name"><img :src="project.image" :alt="project.name" loading="lazy" width="800" height="450" /></button>
-            <div class="project-content"><div class="project-meta"><span>{{ project.role }}</span><span>{{ project.period }}</span></div><h3>{{ project.name }}</h3><p>{{ project.summary }}</p><div class="tags"><span v-for="skill in project.stack" :key="skill" class="tag">{{ skill }}</span></div><details class="project-contributions"><summary>技术细节与项目成果</summary><ul class="bullets"><li v-for="bullet in project.bullets" :key="bullet">{{ bullet }}</li></ul></details><div class="project-links"><a v-for="link in links(project.links)" :key="link.key" class="text-link" :href="link.href" target="_blank" rel="noopener noreferrer">{{ linkLabel[link.key] ?? link.key }} ↗</a></div></div>
-          </article>
-        </div>
-      </section>
+
+
+      <section id="honors" class="section" aria-labelledby="honors-title"><div class="section-heading"><h2 id="honors-title">荣誉与认可</h2></div><ul class="honors-list"><li v-for="honor in site.honors" :key="honor">{{ honor }}</li></ul></section>
 
       <section id="about" class="section about-section" aria-labelledby="about-title">
         <div class="about-copy"><h2 id="about-title">关于我</h2><p>{{ site.person.about }}</p><div class="about-links"><a v-for="link in links(site.person.links)" :key="link.key" class="text-link" :href="link.href" target="_blank" rel="noopener noreferrer">{{ linkLabel[link.key] ?? link.key }} ↗</a></div></div>
         <div class="about-skills"><h3>常用技术</h3><div class="tags"><span v-for="skill in site.person.skills" :key="skill" class="tag">{{ skill }}</span></div><details v-for="strength in site.person.strengths" :key="strength.title" class="strength"><summary>{{ strength.title }}</summary><p>{{ strength.desc }}</p></details></div>
       </section>
-
-      <section id="education" class="section" aria-labelledby="education-title"><div class="section-heading"><h2 id="education-title">教育背景</h2></div><div class="education-grid"><article v-for="education in site.education" :key="education.school" class="education"><p class="education-period">{{ education.period }}</p><h3>{{ education.school }}</h3><p>{{ education.degree }}</p><ul class="education-notes"><li v-for="note in education.notes" :key="note">{{ note }}</li></ul></article></div></section>
-      <section id="honors" class="section" aria-labelledby="honors-title"><div class="section-heading"><h2 id="honors-title">荣誉与认可</h2></div><ul class="honors-list"><li v-for="honor in site.honors" :key="honor">{{ honor }}</li></ul></section>
 
       <section id="contact" class="contact-section" aria-labelledby="contact-title"><div><h2 id="contact-title">交流，让想法走得更远。</h2><p>关于研究、项目，或是一个有趣的想法。</p><a class="contact-email" :href="'mailto:' + site.person.email">{{ site.person.email }} <span aria-hidden="true">↗</span></a></div><div class="contact-other"><span>{{ site.person.location }}</span><a :href="'tel:' + site.person.phone">{{ site.person.phone }}</a><button class="text-link" @click="navigate('novels')">工作之外，读点故事 ↗</button></div></section>
       <footer class="footer"><span>© {{ new Date().getFullYear() }} {{ site.person.name }}</span><span>保持好奇，持续创造。</span><button @click="navigate('top')">回到顶部 ↑</button></footer>

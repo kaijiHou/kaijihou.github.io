@@ -226,8 +226,6 @@ export const site = {
         '工具子模块集成：将文件、浏览器、终端、Git、代码审查等功能模块嵌入 Agent 工作台，完成工具入口、模块接口与宿主应用的集成适配，形成任务处理与结果反馈的连贯工作流程。',
       ],
       stack: ['Qt', '声呐数据显控', 'RF-DETR', 'DEIMv2', 'YOLO', 'Qwen3.8-Flash-Next', 'Strata', 'Agent', '模块集成'],
-      image: '/experience/hs-ai-platform.png',
-      imageAlt: 'HS-AI / HSCode 企业 Agent 平台：任务工作区与工具中心',
     },
     {
       company: '北京旷视科技有限公司',
