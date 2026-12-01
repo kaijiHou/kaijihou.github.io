@@ -28,4 +28,14 @@ export const software = [
     visualLabel: 'SSH / WORKSPACE',
     visualTag: 'TERMINAL × FILES',
   },
+  {
+    name: 'QRDrop 闪传盒',
+    category: '局域网文件与文字互传',
+    path: '/my-projects/qrdrop',
+    summary: '电脑开服务，手机扫一扫。文件与文字在同一局域网内往返，手机浏览器打开即用。',
+    features: ['扫码连接', '双向传文件', '文字互传', '本地保存'],
+    image: '/qrdrop/desktop-files.webp',
+    visualLabel: 'QR / LOCAL TRANSFER',
+    visualTag: 'PHONE × COMPUTER',
+  },
 ]
