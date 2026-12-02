@@ -34,9 +34,9 @@ onUnmounted(() => { observer?.disconnect(); motion?.removeEventListener('change'
 
 <template>
   <div ref="root" class="duo-demo" :data-direction="direction" :data-running="running">
-    <div class="duo-heading"><span>手牵手的我们</span><span>自定义动态形象</span></div>
+    <div class="duo-heading"><span>经典奶龙</span><span>自定义动态形象</span></div>
     <div class="duo-stage">
-      <video :key="direction" ref="video" class="duo-video" :src="'/desktop-assistant/preview-' + direction + '.mp4'" :poster="'/desktop-assistant/preview-' + direction + '.jpg'" :aria-label="'双人角色' + selected.label + '移动演示短片'" width="320" height="240" preload="metadata" muted loop playsinline @loadeddata="syncPlayback">你的浏览器不支持视频预览。</video>
+      <video :key="direction" ref="video" class="duo-video" :src="'/desktop-assistant/preview-classic-' + direction + '.mp4'" :poster="'/desktop-assistant/preview-classic-' + direction + '.jpg'" :aria-label="'经典奶龙' + selected.label + '移动演示短片'" width="320" height="240" preload="metadata" muted loop playsinline @loadeddata="syncPlayback">你的浏览器不支持视频预览。</video>
     </div>
     <div class="duo-controls" aria-label="角色移动方向"><button v-for="item in directions" :key="item.id" type="button" :aria-pressed="direction === item.id" @click="direction = item.id"><span aria-hidden="true">{{ item.arrow }}</span>{{ item.label }}</button></div>
     <div class="duo-footer"><p aria-live="polite">{{ selected.label }}移动 · 网页演示短片</p><button type="button" :disabled="reduced" :aria-pressed="!playing" @click="playing = !playing">{{ reduced ? '已减少动态效果' : playing ? '暂停动画' : '播放动画' }}</button></div>

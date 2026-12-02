@@ -16,7 +16,7 @@ export const software = [
     path: '/my-projects/desktop-assistant',
     summary: '让桌面上的小伙伴接住文件、记住待办。文件口袋、持续提醒、动态角色与独立气泡，在日常操作里顺手多一点。',
     features: ['文件口袋', '持续提醒', '动态角色', '独立气泡'],
-    image: '/desktop-assistant/overview-duo.png',
+    image: '/desktop-assistant/overview-classic-nailong.png',
     visualLabel: 'PET / DESKTOP',
     visualTag: 'FILES × REMINDERS',
   },

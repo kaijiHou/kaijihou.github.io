@@ -38,7 +38,7 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
         </div>
         <figure class="pet-hero-figure">
           <DesktopPetPreview />
-          <figcaption><span>双人牵手形象 · 点击切换移动方向</span></figcaption>
+          <figcaption><span>经典奶龙 · 点击切换移动方向</span></figcaption>
         </figure>
       </section>
 
