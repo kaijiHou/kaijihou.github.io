@@ -2,6 +2,7 @@
 export const software = [
   {
     name: 'HSCode',
+    tone: 'sky',
     category: '桌面 Agent 工作台',
     path: '/my-projects/hscode',
     summary: '让对话走进文件、终端与浏览器。把任务交给 Agent，也看清每一步如何完成。',
@@ -10,6 +11,7 @@ export const software = [
   },
   {
     name: '桌面助手',
+    tone: 'coral',
     category: 'Windows 桌面伙伴与效率工具',
     path: '/my-projects/desktop-assistant',
     summary: '让桌面上的小伙伴接住文件、记住待办。文件口袋、持续提醒、动态角色与独立气泡，在日常操作里顺手多一点。',
@@ -20,6 +22,7 @@ export const software = [
   },
   {
     name: 'EasySSH',
+    tone: 'mint',
     category: 'SSH 远程开发工作台',
     path: '/my-projects/easyssh',
     summary: '把远程终端、文件编辑、GPU 状态和任务日志放在同一处。连接服务器，也看清工作如何运行。',
@@ -30,6 +33,7 @@ export const software = [
   },
   {
     name: 'QRDrop 闪传盒',
+    tone: 'amber',
     category: '局域网文件与文字互传',
     path: '/my-projects/qrdrop',
     summary: '电脑开服务，手机扫一扫。文件与文字在同一局域网内往返，手机浏览器打开即用。',
