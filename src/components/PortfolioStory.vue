@@ -13,12 +13,12 @@ import view from '../assets/scenes/view.webp'
 defineEmits(['navigate','preview-image'])
 const roles = ['武汉研发','北京旷视','北京研搜']
 const duties = [
-  ['系统集成','智能体','执行追踪'],
+  ['目标检测','终端部署','系统集成','智能体','执行追踪'],
   ['训练编排','自动标注','任务监控','语料治理','文档生成'],
   ['领域问答','语料构建','模型适配','检索增强'],
 ]
 const explanations = [
-  '无人机绕黄鹤楼飞行，如何在卫星图中认出它？SAAM 先对齐空间特征，DAM 再让相邻方向交换信息。',
+  '无人机航向变化时，如何在卫星图中定位同一地点？SAAM 对齐跨视角空间特征，DAM 将方向特征排成环，通过门控机制融合相邻方向的信息。',
   '只看屋顶，还是连周围的广场一起看？MCFA 融合不同尺度的邻域特征，再动态调整航拍图与卫星图的对应关系。',
   '换个角度，还能认出同一处建筑细节吗？SPE 在 DINOv2 特征中挖掘有辨识度的局部区域，并通过样本再平衡改善训练。',
   '换个角度，原来被挡住的楼面怎么画？View-Diff 将已知区域投影到新视角，再用几何信息引导扩散模型补全缺失区域。'
@@ -138,7 +138,7 @@ function swipe(e) {
       <p v-for="paragraph in site.person.about" :key="paragraph">{{paragraph}}</p>
       <div class="outputs" role="group" aria-label="探索成果">
         <button @click="$emit('navigate','publications')"><b>{{site.publications.length}}</b>篇论文<span>含已录用</span></button>
-        <RouterLink to="/my-projects?work=yqdet"><b>{{site.projects.length}}</b>个工程项目</RouterLink>
+        <RouterLink to="/my-projects?work=yqdet"><b>{{site.projects.length}}<span class="unit">个</span></b>工程项目</RouterLink>
         <RouterLink to="/my-projects"><b>{{software.length}}</b>款软件</RouterLink>
       </div>
       <a :href="site.person.links.github" target="_blank" rel="noopener">GitHub <PhArrowUpRight/></a>
@@ -165,7 +165,9 @@ function swipe(e) {
   <section id="contact" tabindex="-1" aria-label="联系我">
     <div class="page-width"><small>05　/　CONTACT</small>
       <h2>来聊聊吧。</h2>
-      <a :href="'mailto:'+site.person.email">{{ site.person.email }} <PhArrowUpRight/></a>
+      <div class="mailboxes">
+        <a v-for="email in [site.person.email, site.person.gmail]" :key="email" :href="'mailto:'+email">{{ email }} <PhArrowUpRight/></a>
+      </div>
       <p>{{site.person.location}}　·　<a :href="'tel:'+site.person.phone">{{ site.person.phone }}</a></p>
       <button @click="$emit('navigate','novels')">读一篇故事 <PhArrowUpRight/></button>
     </div>

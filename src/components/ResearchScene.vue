@@ -57,7 +57,7 @@ const zoom = computed(()=>[1,1.23,2.18][step.value])
     </svg>
   </div>
   <div v-if="index===2" class="caption choices" role="group" aria-label="切换武汉地标" @touchstart.stop @touchend.stop><span>示意</span><button v-for="item in places" :key="item.id" :aria-pressed="place.id===item.id" @click="place=item">{{item.short}}</button></div>
-  <span v-else class="caption">黄鹤楼 · 示意　/　{{ names[index] }}</span>
+  <span v-else class="caption">{{ index===0 ? '航拍示意' : '黄鹤楼 · 示意' }}　/　{{ names[index] }}</span>
   <div class="controls" role="group" :aria-label="names[index]" @touchstart.stop @touchend.stop>
     <button v-for="(mode,i) in modes[index]" :key="mode" @click="step=i" :aria-pressed="step===i">{{mode}}</button>
   </div>

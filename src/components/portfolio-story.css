@@ -24,6 +24,14 @@
 .stops button:is(:hover,[aria-pressed=true]) { color:white; }
 .stops button[aria-pressed=true] small { color:#ffd58f; }
 .stops button:not([aria-pressed=true]) svg { opacity:0; }
+@media(min-width:761px) {
+ .story .career { grid-template-columns:48% minmax(0,1fr); gap:5%; }
+ .stops { padding-block:18px; justify-content:space-evenly; background-size:cover; background-position:87% center; }
+ .stops.beijing { background-position:69% center; }
+ .stops::before { background:linear-gradient(90deg,#05091bed 0%,#070e22ca 30%,#070e224d 58%,transparent 85%),linear-gradient(0deg,#060a203d,transparent 50%); }
+ .stops button { flex:1; text-shadow:0 1px 6px #050918; }
+ .stops button strong svg { filter:drop-shadow(0 1px 3px #000); }
+}
 .job { align-self:start; }
 .job h3 { margin-top:10px; font-size:clamp(21px,2vw,31px); }
 .job b { display:block; margin:13px 0; color:var(--accent); }
@@ -84,6 +92,8 @@
 .outputs :is(button,a) { color:var(--text-secondary); font-size:14px; position:relative; line-height:1.35; gap:7px; }
 .outputs b { color:var(--accent); font-size:clamp(28px,2.5vw,38px); font-weight:550; line-height:1; }
 .outputs span { font-size:11px; color:var(--muted); }
+.outputs b { white-space:nowrap; }
+.outputs .unit { margin-left:3px; color:inherit; font-size:14px; font-weight:500; }
 .outputs :is(button,a):hover { transform:translateY(-3px); color:var(--accent); }
 .profile .capabilities { list-style:none; margin:-16px 0 0; padding:0; }
 .capabilities li { display:grid; grid-template-columns:30px 1fr; gap:14px; padding:14px 0; }
@@ -105,7 +115,8 @@
 #contact { background:linear-gradient(90deg,#100d1bee 5%,#100d1bbc 36%,transparent 80%),url('../assets/scenes/bridge.webp') center 41% / cover; color:white; padding:var(--space) 0; }
 #contact h2 { font-size:clamp(35px,5vw,76px); margin:20px 0; }
 #contact p { color:#eadfcf; margin:10px 0; }
-#contact .page-width>a { font-size:clamp(20px,2.3vw,38px); }
+#contact .mailboxes { display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+#contact .mailboxes a { font-size:clamp(17px,5.3vw,32px); line-height:1.4; }
 #contact :is(button,a):hover { color:#ffd79e; }
 .story footer { padding-block:20px; font-size:13px; color:var(--muted); }
 @media(max-width:960px) {
