@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed, nextTick } from 'vue'
-import { PhArrowUpRight, PhArrowLeft, PhArrowRight, PhArrowsOutSimple, PhArrowUp, PhPlus, PhMapPin, PhBookOpen } from '@phosphor-icons/vue'
+import { ref, computed } from 'vue'
+import { PhArrowUpRight, PhArrowLeft, PhArrowRight, PhArrowsOutSimple, PhArrowUp, PhGraph, PhCube, PhStack, PhChartScatter, PhCpu, PhMapPin, PhBookOpen } from '@phosphor-icons/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site } from '../content/site'
 import { software } from '../content/software'
@@ -10,12 +10,12 @@ import orbit from '../assets/scenes/orbit.webp'
 import structure from '../assets/scenes/structure.webp'
 import view from '../assets/scenes/view.webp'
 
-const emit = defineEmits(['navigate','preview-image'])
+defineEmits(['navigate','preview-image'])
 const roles = ['武汉研发','北京旷视','北京研搜']
 const duties = [
-  ['桌面应用','模型服务','智能体','工具集成'],
-  ['车牌训练','自动标注','任务追踪','清洗语料','生成文档'],
-  ['领域问答','新闻清洗','LoRA 微调','检索与编排'],
+  ['系统集成','智能体','执行追踪'],
+  ['训练编排','自动标注','任务监控','语料治理','文档生成'],
+  ['领域问答','语料构建','模型适配','检索增强'],
 ]
 const explanations = [
   '无人机绕黄鹤楼飞行，如何在卫星图中认出它？SAAM 先对齐空间特征，DAM 再让相邻方向交换信息。',
@@ -40,12 +40,7 @@ function selectPaper(index) {
 }
 const paper = computed(() => site.publications[active.value])
 const profile = ref(2)
-async function showJob(index) {
-  job.value = index
-  focus.value = null
-  await nextTick()
-  emit('navigate','experience')
-}
+const specialtyIcons = [PhGraph, PhCube, PhStack, PhChartScatter, PhCpu]
 const abstractDialog = ref(null)
 const num = n => String(n + 1).padStart(2, '0')
 function next(step) {
@@ -149,25 +144,21 @@ function swipe(e) {
       <a :href="site.person.links.github" target="_blank" rel="noopener">GitHub <PhArrowUpRight/></a>
     </div>
     <div class="profile">
-      <div class="profile-tabs"><button v-for="(name,i) in ['常用技术','教育经历','个人能力']" :key="name" @click="profile=i" :aria-pressed="profile===i">{{ name }}</button></div>
+      <div class="profile-tabs"><button v-for="(name,i) in ['技术方向','教育经历','研发实践']" :key="name" @click="profile=i" :aria-pressed="profile===i">{{ name }}</button></div>
       <div class="entry" :key="profile">
         <div v-if="profile===0" class="skill-groups">
-          <div v-for="{name,items,label,path,section} in site.person.skills" :key="name">
-            <h3>{{name}}<button v-if="section" @click="$emit('navigate',section)">{{label}} <PhArrowUpRight/></button><RouterLink v-else :to="path">{{label}} <PhArrowUpRight/></RouterLink></h3>
+          <div v-for="{name,items} in site.person.skills" :key="name">
+            <h3>{{name}}</h3>
             <div class="skills"><span v-for="item in items" :key="item">{{item}}</span></div>
           </div>
         </div>
         <template v-else-if="profile===1"><article v-for="edu in site.education" :key="edu.school"><small>{{ edu.period }}</small><h3>{{ edu.school }}</h3><p>{{ edu.degree }}</p><p>{{ edu.notes.join(' · ') }}</p></article></template>
-        <div v-else class="capabilities">
-          <details v-for="(item,i) in site.person.strengths" :key="item.title" name="capability" :open="i===0">
-            <summary><small>{{num(i)}}</small>{{item.title}}<PhPlus/></summary>
-            <div class="evidence">
-              <p>{{item.desc}}</p>
-              <RouterLink v-if="item.path" :to="item.path">{{item.label}} <PhArrowUpRight/></RouterLink>
-              <button v-else @click="showJob(item.job)">{{item.label}} <PhArrowUpRight/></button>
-            </div>
-          </details>
-        </div>
+        <ol v-else class="capabilities" aria-label="研发实践">
+          <li v-for="(item,i) in site.person.strengths" :key="item.title">
+            <component :is="specialtyIcons[i]" weight="duotone" aria-hidden="true" />
+            <div><h3>{{item.title}}</h3><p>{{item.desc}}</p></div>
+          </li>
+        </ol>
       </div>
     </div>
   </section>

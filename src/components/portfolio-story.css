@@ -85,25 +85,20 @@
 .outputs b { color:var(--accent); font-size:clamp(28px,2.5vw,38px); font-weight:550; line-height:1; }
 .outputs span { font-size:11px; color:var(--muted); }
 .outputs :is(button,a):hover { transform:translateY(-3px); color:var(--accent); }
-.profile .capabilities { margin-top:-12px; }
-.capabilities summary { cursor:pointer; display:flex; align-items:center; gap:15px; list-style:none; font-size:16px; font-weight:550; padding:15px 0; }
-.capabilities summary::-webkit-details-marker { display:none; }
-.capabilities details { border-bottom:1px solid var(--border); }
-.capabilities summary small { color:var(--muted); font-size:11px; min-width:20px; }
-.capabilities summary svg { margin-left:auto; transition:transform .25s; }
-.capabilities details[open] summary svg { transform:rotate(45deg); }
-.capabilities details[open] summary,.capabilities summary:hover,.capabilities details[open] summary small { color:var(--accent); }
-.evidence { padding:0 26px 9px 35px; }
-.evidence p { margin:0; line-height:1.85; }
-.evidence :is(a,button) { color:var(--accent); font-size:14px; }
+.profile .capabilities { list-style:none; margin:-16px 0 0; padding:0; }
+.capabilities li { display:grid; grid-template-columns:30px 1fr; gap:14px; padding:14px 0; }
+.capabilities li+li { border-top:1px solid var(--border); }
+.capabilities li svg { color:var(--accent); font-size:26px; }
+.capabilities h3 { font-size:16px; font-weight:600; }
+.capabilities li p { margin:5px 0 0; font-size:14px; line-height:1.75; text-wrap:pretty; }
 @media(max-width:1020px) {
  .outputs :is(a,button) { flex-direction:column; justify-content:start; font-size:13px; gap:5px; }
  .outputs { justify-content:space-around; }
 }
 @media(max-width:760px) {
- .capabilities summary { font-size:15px; gap:8px; }
- .evidence { padding:0 0 9px 28px; }
- .evidence p { font-size:14px; }
+ .capabilities li { grid-template-columns:23px 1fr; gap:10px; }
+ .capabilities li svg { font-size:22px; }
+ .capabilities h3 { font-size:15px; }
  .bio .position~p { font-size:14px; }
  .outputs { margin:18px 0 7px; padding-block:14px; }
 }
@@ -159,8 +154,7 @@
 .story .duties button { border:1px solid var(--border); font-size:13px; min-height:38px; padding:6px 13px; border-radius:24px; }
 .story .duties button:is(:hover,[aria-pressed=true]) { background:var(--text); color:var(--bg); }
 .job a { color:var(--accent); }
-.skill-groups h3 { display:flex; align-items:center; justify-content:space-between; font-size:16px; }
-.skill-groups h3 :is(a,button) { font-size:13px; color:var(--accent); }
+.skill-groups h3 { font-size:16px; margin-bottom:10px; }
 .skill-groups>div+div { margin-top:12px; }
 .skill-groups .skills span { padding:.28em .85em; font-size:13px; }
 @media(max-width:760px) {
