@@ -68,7 +68,7 @@ async function navigate(id) {
   const query = { ...route.query }
   if (id === 'top') delete query.section
   else query.section = id
-  if (id !== 'publications') delete query.paper
+  if (id !== 'publications') { delete query.paper; delete query.place }
   delete query.app
   delete query.work
   if (returning) await router.push({ path:'/', query })
