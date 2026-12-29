@@ -1,4 +1,5 @@
 <script setup>
+import ProjectRail from '../components/ProjectRail.vue'
 import { nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { easyssh } from '../content/easyssh'
@@ -21,9 +22,9 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
 </script>
 
 <template>
-  <main id="easyssh-main" class="ssh-page" tabindex="-1">
+  <main id="easyssh-main" class="ssh-page product" tabindex="-1">
     <div class="page-width">
-      <div class="ssh-breadcrumb"><RouterLink to="/my-projects">← 我的项目</RouterLink><span>我的项目 / EasySSH</span></div>
+      <ProjectRail />
       <section id="ssh-overview" class="ssh-hero" aria-labelledby="ssh-title">
         <div class="ssh-hero-copy">
           <p class="ssh-eyebrow"><span aria-hidden="true"></span> SSH / REMOTE WORKSPACE</p>

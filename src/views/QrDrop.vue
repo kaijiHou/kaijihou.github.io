@@ -1,4 +1,5 @@
 <script setup>
+import ProjectRail from '../components/ProjectRail.vue'
 import { nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { qrdrop } from '../content/qrdrop'
@@ -23,9 +24,9 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
 </script>
 
 <template>
-  <main id="qrdrop-main" class="qr-page" tabindex="-1">
+  <main id="qrdrop-main" class="qr-page product" tabindex="-1">
     <div class="page-width">
-      <div class="qr-breadcrumb"><RouterLink to="/my-projects">返回我的项目</RouterLink><span>我的项目 / QRDrop 闪传盒</span></div>
+      <ProjectRail />
       <section id="qr-overview" class="qr-hero" aria-labelledby="qr-title">
         <div class="qr-hero-copy">
           <p class="qr-eyebrow">QRDROP / LOCAL TRANSFER</p>

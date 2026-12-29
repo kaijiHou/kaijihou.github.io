@@ -1,4 +1,5 @@
 <script setup>
+import ProjectRail from '../components/ProjectRail.vue'
 import { nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { hscodeVersion, hscodeUpdates, hscodeGuides, hscodeFaqs } from '../content/hscode'
@@ -27,9 +28,9 @@ onUnmounted(() => { document.title = previousTitle })
 </script>
 
 <template>
-  <main id="hscode-main" class="hs-page" tabindex="-1">
+  <main id="hscode-main" class="hs-page product" tabindex="-1">
     <div class="page-width">
-      <div class="hs-breadcrumb"><RouterLink to="/my-projects">← 我的项目</RouterLink><span>我的项目 / HSCode</span></div>
+      <ProjectRail />
 
       <section id="hs-overview" class="hs-hero" aria-labelledby="hs-title">
         <div class="hs-hero-grid" aria-hidden="true"></div>

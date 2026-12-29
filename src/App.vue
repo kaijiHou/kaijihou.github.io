@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site } from './content/site'
 import { PhList, PhMoonStars, PhSun } from '@phosphor-icons/vue'
+import PortfolioStory from './components/PortfolioStory.vue'
 import HomeScene from './components/HomeScene.vue'
 import KaiBrand from './components/KaiBrand.vue'
 
@@ -10,6 +11,7 @@ const route = useRoute()
 const router = useRouter()
 const isNovelPage = computed(() => route.path === '/novels')
 const isProjectsPage = computed(() => route.path.startsWith('/my-projects'))
+const destinations = ['experience', 'publications', 'honors', 'about', 'contact']
 const isHomePage = computed(() => route.path === '/')
 const contentId = computed(() => route.meta.contentId || (isHomePage.value ? 'main-content' : isNovelPage.value ? 'novel-main' : route.path === '/my-projects' ? 'my-projects-main' : 'hscode-main'))
 const menuOpen = ref(false)
@@ -48,8 +50,6 @@ const nav = [
   { id: 'novels', label: '小说创作', en: 'Writing' },
   { id: 'about', label: '关于我', en: 'About' },
 ]
-const linkLabel = { github: 'GitHub', scholar: 'Scholar', cv: '简历', paper: '阅读论文', code: '代码', project: '项目链接', arxiv: 'arXiv', demo: 'Demo', repo: '仓库' }
-const links = obj => Object.entries(obj ?? {}).filter(([, value]) => typeof value === 'string' && value.trim()).map(([key, href]) => ({ key, href }))
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 async function navigate(id) {
@@ -65,7 +65,13 @@ async function navigate(id) {
     return
   }
   const returning = !isHomePage.value
-  if (returning) await router.push('/')
+  const query = { ...route.query }
+  if (id === 'top') delete query.section
+  else query.section = id
+  if (id !== 'publications') delete query.paper
+  delete query.app
+  if (returning) await router.push({ path:'/', query })
+  else await router.replace({ path:'/', query })
   await nextTick()
   const target = document.getElementById(id)
   if (!target) return
@@ -89,40 +95,40 @@ function openMenu() {
   menuOpen.value = true
   menuDialog.value.showModal()
 }
-let observer
-function observeSections() {
-  observer?.disconnect()
-  if (!isHomePage.value) return
-  observer = new IntersectionObserver(entries => {
-    const visible = entries.filter(entry => entry.isIntersecting)
-    if (visible.length) activeSection.value = visible[0].target.id
-  }, { rootMargin: '-20% 0px -65% 0px' })
-  document.querySelectorAll('main section[id]').forEach(section => observer.observe(section))
-}
 function onScroll() {
+  if (isHomePage.value) {
+    const cursor = Math.max(115, innerHeight * .28)
+    const focused = destinations.filter(id => {
+      const node = document.getElementById(id)
+      return node && node.getBoundingClientRect().top <= cursor
+    })
+    activeSection.value = focused.at(-1) || ''
+  }
+  const length = document.documentElement.scrollHeight - innerHeight
+  document.documentElement.style.setProperty('--read', length > 0 ? Math.min(1,window.scrollY / length) : 0)
   const coverHeight = isHomePage.value ? document.getElementById('top')?.offsetHeight : 0
   pastCover.value = window.scrollY > (coverHeight || 0) - 84
   showBackTop.value = window.scrollY > Math.max(700, coverHeight || 0)
 }
 function onResize() {
   onScroll()
-  if (!isHomePage.value && window.innerWidth > 760 && menuOpen.value) closeMenu()
+  if (!isHomePage.value && window.innerWidth > 880 && menuOpen.value) closeMenu()
 }
 watch(() => route.path, async () => {
   menuOpen.value = false
   activeSection.value = ''
   await nextTick()
-  observeSections()
   onScroll()
 })
 onMounted(() => {
-  observeSections()
+  if (isHomePage.value && destinations.includes(route.query.section)) {
+    document.getElementById(route.query.section)?.scrollIntoView({behavior:'instant'})
+  }
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize)
 })
 onUnmounted(() => {
-  observer?.disconnect()
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
 })
@@ -168,44 +174,7 @@ onUnmounted(() => {
     <HomeScene :night="theme === 'dark'" :person="site.person" :nav="nav" :menu-open="menuOpen"
       @navigate="navigate" @open-menu="openMenu" @appearance="chooseTheme" />
 
-    <div class="page-width main-sections">
-      <section tabindex="-1" id="experience" class="section" aria-labelledby="experience-title">
-        <div class="section-heading"><div><h2 id="experience-title">工作与经历</h2><p>算法开发、软件工程与实际业务的连接。</p></div></div>
-        <div class="experience-list"><article v-for="experience in site.experience" :key="experience.company" class="experience" :class="{ 'experience--current': experience.current }"><div class="experience-period">{{ experience.period }}<span v-if="experience.current" class="current-badge">当前任职</span></div><div><h3>{{ experience.company }}</h3><p v-if="experience.companyAlias" class="company-alias">（{{ experience.companyAlias }}）</p><p class="experience-role">{{ experience.title }}<span v-if="experience.team"> / {{ experience.team }}</span></p><p v-if="experience.summary" class="experience-summary">{{ experience.summary }}</p><ul class="bullets"><li v-for="bullet in experience.bullets" :key="bullet">{{ bullet }}</li></ul><div v-if="experience.stack" class="tags"><span v-for="skill in experience.stack" :key="skill" class="tag">{{ skill }}</span></div><figure v-if="experience.image" class="experience-showcase"><button @click="openImage(experience.image, experience.imageAlt)" :aria-label="'放大界面图：' + experience.imageAlt"><img :src="experience.image" :alt="experience.imageAlt" loading="lazy" width="1920" height="1032" /></button><figcaption>{{ experience.imageAlt }}<span>点击查看完整界面 ↗</span></figcaption></figure></div></article></div>
-      </section>
-
-      <section tabindex="-1" id="publications" class="section" aria-labelledby="publications-title">
-        <div class="section-heading"><div><h2 id="publications-title">研究与论文</h2><p>关于视觉、空间与生成的探索。</p></div><span class="section-note">{{ site.publications.length }} 篇代表工作</span></div>
-        <div class="publication-list">
-          <article v-for="(paper, index) in site.publications" :key="paper.title" class="publication" :aria-labelledby="'paper-title-' + index">
-            <header class="paper-heading">
-              <div class="paper-meta"><span>{{ paper.venue }}</span><time>{{ paper.year }}</time><span v-if="paper.status" class="paper-status">{{ paper.status }}</span></div>
-              <h3 :id="'paper-title-' + index"><a v-if="paper.links?.paper" :href="paper.links.paper" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a><template v-else>{{ paper.title }}</template></h3>
-              <p class="paper-authors">{{ paper.authors }}</p>
-            </header>
-            <button class="paper-image" @click="openImage(paper.image, paper.title)" :aria-label="'放大论文配图：' + paper.title"><img :src="paper.image" :alt="paper.title + '方法图'" loading="lazy" width="280" height="190" /><span>查看配图 <span aria-hidden="true">↗</span></span></button>
-            <div class="paper-body">
-              <p class="paper-intro">{{ paper.abstract.split('。')[0] }}。</p>
-              <p class="paper-highlight">{{ paper.highlight }}</p>
-              <div v-if="links(paper.links).length" class="paper-actions"><a v-for="link in links(paper.links)" :key="link.key" class="text-link" :href="link.href" target="_blank" rel="noopener noreferrer">{{ linkLabel[link.key] ?? link.key }} <span aria-hidden="true">↗</span></a></div>
-              <details class="paper-abstract"><summary>阅读摘要</summary><p>{{ paper.abstract }}</p></details>
-            </div>
-          </article>
-        </div>
-      </section>
-
-
-
-      <section tabindex="-1" id="honors" class="section" aria-labelledby="honors-title"><div class="section-heading"><h2 id="honors-title">荣誉与认可</h2></div><ul class="honors-list"><li v-for="honor in site.honors" :key="honor">{{ honor }}</li></ul></section>
-
-      <section tabindex="-1" id="about" class="section about-section" aria-labelledby="about-title">
-        <div class="about-copy"><h2 id="about-title">关于我</h2><p>{{ site.person.about }}</p><div class="about-links"><a v-for="link in links(site.person.links)" :key="link.key" class="text-link" :href="link.href" target="_blank" rel="noopener noreferrer">{{ linkLabel[link.key] ?? link.key }} ↗</a></div></div>
-        <div class="about-skills"><h3>常用技术</h3><div class="tags"><span v-for="skill in site.person.skills" :key="skill" class="tag">{{ skill }}</span></div><details v-for="strength in site.person.strengths" :key="strength.title" class="strength"><summary>{{ strength.title }}</summary><p>{{ strength.desc }}</p></details></div>
-      </section>
-
-      <section tabindex="-1" id="contact" class="contact-section" aria-labelledby="contact-title"><div><h2 id="contact-title">交流，让想法走得更远。</h2><p>关于研究、项目，或是一个有趣的想法。</p><a class="contact-email" :href="'mailto:' + site.person.email">{{ site.person.email }} <span aria-hidden="true">↗</span></a></div><div class="contact-other"><span>{{ site.person.location }}</span><a :href="'tel:' + site.person.phone">{{ site.person.phone }}</a><button class="text-link" @click="navigate('novels')">工作之外，读点故事 ↗</button></div></section>
-      <footer class="footer"><span>© {{ new Date().getFullYear() }} {{ site.person.name }}</span><span>保持好奇，持续创造。</span><button @click="navigate('top')">回到顶部 ↑</button></footer>
-    </div>
+    <PortfolioStory @navigate="navigate" @preview-image="openImage" />
     <button v-if="showBackTop" class="back-to-top" @click="navigate('top')" aria-label="回到顶部">↑</button>
   </main>
 

@@ -1,4 +1,5 @@
 <script setup>
+import ProjectRail from '../components/ProjectRail.vue'
 import { nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { desktopAssistant as pet } from '../content/desktopAssistant'
@@ -24,9 +25,9 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
 </script>
 
 <template>
-  <main id="desktop-assistant-main" class="pet-page" tabindex="-1">
+  <main id="desktop-assistant-main" class="pet-page product" tabindex="-1">
     <div class="page-width">
-      <div class="pet-breadcrumb"><RouterLink to="/my-projects">← 我的项目</RouterLink><span>我的项目 / 桌面助手</span></div>
+      <ProjectRail />
 
       <section id="pet-overview" class="pet-hero" aria-labelledby="pet-title">
         <div class="pet-hero-copy">
