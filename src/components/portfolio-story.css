@@ -77,8 +77,36 @@
 .profile .skills span { padding:.55em 1.05em; font-size:14px; border-radius:30px; background:transparent; border:1px solid var(--border); }
 .profile article+article { margin-top:18px; }
 .profile article p { margin:0; }
-summary { cursor:pointer; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding:12px 0; }
-details[open] svg { transform:rotate(45deg); }
+
+.bio .position { margin:18px 0; font-size:clamp(17px,1.45vw,22px); font-weight:550; color:var(--accent); }
+.bio .position~p { margin:13px 0; line-height:1.88; }
+.outputs { display:flex; align-items:stretch; justify-content:space-between; gap:8px; margin:25px 0 12px; padding-block:17px; border-block:1px solid var(--border); }
+.outputs :is(button,a) { color:var(--text-secondary); font-size:14px; position:relative; line-height:1.35; gap:7px; }
+.outputs b { color:var(--accent); font-size:clamp(28px,2.5vw,38px); font-weight:550; line-height:1; }
+.outputs span { font-size:11px; color:var(--muted); }
+.outputs :is(button,a):hover { transform:translateY(-3px); color:var(--accent); }
+.profile .capabilities { margin-top:-12px; }
+.capabilities summary { cursor:pointer; display:flex; align-items:center; gap:15px; list-style:none; font-size:16px; font-weight:550; padding:15px 0; }
+.capabilities summary::-webkit-details-marker { display:none; }
+.capabilities details { border-bottom:1px solid var(--border); }
+.capabilities summary small { color:var(--muted); font-size:11px; min-width:20px; }
+.capabilities summary svg { margin-left:auto; transition:transform .25s; }
+.capabilities details[open] summary svg { transform:rotate(45deg); }
+.capabilities details[open] summary,.capabilities summary:hover,.capabilities details[open] summary small { color:var(--accent); }
+.evidence { padding:0 26px 9px 35px; }
+.evidence p { margin:0; line-height:1.85; }
+.evidence :is(a,button) { color:var(--accent); font-size:14px; }
+@media(max-width:1020px) {
+ .outputs :is(a,button) { flex-direction:column; justify-content:start; font-size:13px; gap:5px; }
+ .outputs { justify-content:space-around; }
+}
+@media(max-width:760px) {
+ .capabilities summary { font-size:15px; gap:8px; }
+ .evidence { padding:0 0 9px 28px; }
+ .evidence p { font-size:14px; }
+ .bio .position~p { font-size:14px; }
+ .outputs { margin:18px 0 7px; padding-block:14px; }
+}
 #contact { background:linear-gradient(90deg,#100d1bee 5%,#100d1bbc 36%,transparent 80%),url('../assets/scenes/bridge.webp') center 41% / cover; color:white; padding:var(--space) 0; }
 #contact h2 { font-size:clamp(35px,5vw,76px); margin:20px 0; }
 #contact p { color:#eadfcf; margin:10px 0; }

@@ -1,25 +1,21 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import { PhArrowUpRight, PhArrowLeft, PhArrowRight, PhArrowsOutSimple, PhArrowUp, PhPlus, PhMapPin, PhBookOpen } from '@phosphor-icons/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site } from '../content/site'
+import { software } from '../content/software'
 import ResearchScene from './ResearchScene.vue'
 import air from '../assets/scenes/air.webp'
 import orbit from '../assets/scenes/orbit.webp'
 import structure from '../assets/scenes/structure.webp'
 import view from '../assets/scenes/view.webp'
 
-defineEmits(['navigate','preview-image'])
-const roles = ['武汉环声','北京旷视','北京研搜']
+const emit = defineEmits(['navigate','preview-image'])
+const roles = ['武汉研发','北京旷视','北京研搜']
 const duties = [
-  ['Qt 显控','目标检测','企业 Agent','工作台集成'],
+  ['桌面应用','模型服务','智能体','工具集成'],
   ['车牌训练','自动标注','任务追踪','清洗语料','生成文档'],
   ['领域问答','新闻清洗','LoRA 微调','检索与编排'],
-]
-const groups = [
-  ['视觉研究', [0,2,5], '论文研究', '/?section=publications'],
-  ['模型与部署', [1,3,4,6,7,12], 'HSCode', '/my-projects/hscode'],
-  ['工程开发', [8,9,10,11,13,14], '工程项目', '/my-projects?work=yqdet']
 ]
 const explanations = [
   '无人机绕黄鹤楼飞行，如何在卫星图中认出它？SAAM 先对齐空间特征，DAM 再让相邻方向交换信息。',
@@ -43,7 +39,13 @@ function selectPaper(index) {
   router.replace({query:{...route.query,section:'publications',paper:index+1}})
 }
 const paper = computed(() => site.publications[active.value])
-const profile = ref(0)
+const profile = ref(2)
+async function showJob(index) {
+  job.value = index
+  focus.value = null
+  await nextTick()
+  emit('navigate','experience')
+}
 const abstractDialog = ref(null)
 const num = n => String(n + 1).padStart(2, '0')
 function next(step) {
@@ -72,7 +74,7 @@ function swipe(e) {
       </div>
       <article class="job entry" :key="job" aria-live="polite">
         <div class="meta">{{ employer.period }} <span v-if="employer.current"> · 在职</span></div>
-        <h3>{{ employer.company }}</h3><p v-if="employer.companyAlias">{{ employer.companyAlias }}</p>
+        <h3>{{ employer.company }}</h3>
         <b>{{ employer.title }} {{ employer.team }}</b>
         <p v-if="employer.summary">{{ employer.summary }}</p>
         <div class="duties" role="group" aria-label="按工作内容筛选">
@@ -80,9 +82,7 @@ function swipe(e) {
           <button v-for="(item,i) in duties[job]" :key="item" :aria-pressed="focus===i" @click="focus=focus===i?null:i">{{item}}</button>
         </div>
         <ul :key="focus" class="entry"><li v-for="(point,i) in employer.bullets" :key="point" v-show="focus===null||focus===i">{{ point }}</li></ul>
-        <RouterLink v-if="job===0 && (focus===2||focus===3)" to="/my-projects/hscode">查看 HSCode <PhArrowUpRight/></RouterLink>
         <div class="skills"><span v-for="tool in employer.stack" :key="tool">{{ tool }}</span></div>
-        <button v-if="employer.image" @click="$emit('preview-image', employer.image, employer.imageAlt)">{{ employer.imageAlt }} ↗</button>
       </article>
     </div>
   </section>
@@ -139,20 +139,35 @@ function swipe(e) {
   <section id="about" class="page-width bio" tabindex="-1" aria-labelledby="about-title">
     <div>
       <small>04　/　PROFILE</small><h2 id="about-title">关于我</h2>
-      <p>{{ site.person.about }}</p>
+      <h3 class="position">{{site.person.tagline}}</h3>
+      <p v-for="paragraph in site.person.about" :key="paragraph">{{paragraph}}</p>
+      <div class="outputs" role="group" aria-label="探索成果">
+        <button @click="$emit('navigate','publications')"><b>{{site.publications.length}}</b>篇论文<span>含已录用</span></button>
+        <RouterLink to="/my-projects?work=yqdet"><b>{{site.projects.length}}</b>个工程项目</RouterLink>
+        <RouterLink to="/my-projects"><b>{{software.length}}</b>款软件</RouterLink>
+      </div>
       <a :href="site.person.links.github" target="_blank" rel="noopener">GitHub <PhArrowUpRight/></a>
     </div>
     <div class="profile">
       <div class="profile-tabs"><button v-for="(name,i) in ['常用技术','教育经历','个人能力']" :key="name" @click="profile=i" :aria-pressed="profile===i">{{ name }}</button></div>
       <div class="entry" :key="profile">
         <div v-if="profile===0" class="skill-groups">
-          <div v-for="[name,ids,label,path] in groups" :key="name">
-            <h3>{{name}}<button v-if="name==='视觉研究'" @click="$emit('navigate','publications')">{{label}} <PhArrowUpRight/></button><RouterLink v-else :to="path">{{label}} <PhArrowUpRight/></RouterLink></h3>
-            <div class="skills"><span v-for="id in ids" :key="id">{{site.person.skills[id]}}</span></div>
+          <div v-for="{name,items,label,path,section} in site.person.skills" :key="name">
+            <h3>{{name}}<button v-if="section" @click="$emit('navigate',section)">{{label}} <PhArrowUpRight/></button><RouterLink v-else :to="path">{{label}} <PhArrowUpRight/></RouterLink></h3>
+            <div class="skills"><span v-for="item in items" :key="item">{{item}}</span></div>
           </div>
         </div>
         <template v-else-if="profile===1"><article v-for="edu in site.education" :key="edu.school"><small>{{ edu.period }}</small><h3>{{ edu.school }}</h3><p>{{ edu.degree }}</p><p>{{ edu.notes.join(' · ') }}</p></article></template>
-        <template v-else><details v-for="s in site.person.strengths" :key="s.title"><summary>{{s.title}}<PhPlus/></summary><p>{{s.desc}}</p></details></template>
+        <div v-else class="capabilities">
+          <details v-for="(item,i) in site.person.strengths" :key="item.title" name="capability" :open="i===0">
+            <summary><small>{{num(i)}}</small>{{item.title}}<PhPlus/></summary>
+            <div class="evidence">
+              <p>{{item.desc}}</p>
+              <RouterLink v-if="item.path" :to="item.path">{{item.label}} <PhArrowUpRight/></RouterLink>
+              <button v-else @click="showJob(item.job)">{{item.label}} <PhArrowUpRight/></button>
+            </div>
+          </details>
+        </div>
       </div>
     </div>
   </section>
