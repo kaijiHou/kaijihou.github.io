@@ -70,6 +70,7 @@ async function navigate(id) {
   else query.section = id
   if (id !== 'publications') delete query.paper
   delete query.app
+  delete query.work
   if (returning) await router.push({ path:'/', query })
   else await router.replace({ path:'/', query })
   await nextTick()
@@ -118,6 +119,10 @@ watch(() => route.path, async () => {
   menuOpen.value = false
   activeSection.value = ''
   await nextTick()
+  if (isHomePage.value) {
+    const id = destinations.includes(route.query.section) ? route.query.section : "top"
+    document.getElementById(id)?.scrollIntoView({behavior:"instant"})
+  }
   onScroll()
 })
 onMounted(() => {

@@ -1,8 +1,8 @@
 /* Shared navigation and product presentation. Each manual retains its original demos. */
-.portfolio .product.hs-page { --tint:#a78bff; }
-.portfolio .product.ssh-page { --tint:#54dcc9; }
-.portfolio .product.pet-page { --tint:#ff987e; }
-.portfolio .product.qr-page { --tint:#ffd280; }
+.portfolio .product.hs-page { --cover:url('./assets/scenes/agent.webp'); --tint:#a78bff; }
+.portfolio .product.ssh-page { --cover:url('./assets/scenes/server.webp'); --tint:#54dcc9; }
+.portfolio .product.pet-page { --cover:url('./assets/scenes/pocket.webp'); --tint:#ff987e; }
+.portfolio .product.qr-page { --cover:url('./assets/scenes/transfer.webp'); --tint:#ffd280; }
 .portfolio[data-theme] main.product {
   --hot:color-mix(in srgb,var(--tint),var(--text) 55%);
   --pet-ink:var(--text); --pet-copy:var(--text-secondary); --pet-edge:var(--border);
@@ -13,7 +13,7 @@
   background:radial-gradient(ellipse 80% 750px at 81% 0,color-mix(in srgb,var(--tint) 12%,transparent),transparent),var(--bg);
 }
 .portfolio[data-theme] .product section[class$="-hero"] {
-  color:white; background:linear-gradient(94deg,#080c19 0%,#0b1021ee 35%,#080b18a3),url('./assets/scenes/cube.webp') 70% center/cover;
+  color:white; background:linear-gradient(94deg,#080c19 0%,#0b1021ee 35%,#080b18a3),var(--cover) 65% center/cover;
   position:relative; isolation:isolate; overflow:hidden; padding:clamp(25px,4.5vw,75px) clamp(22px,4vw,65px);
   border-radius:20px; border:0; box-shadow:0 22px 60px #080c1817;
 }

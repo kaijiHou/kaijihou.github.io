@@ -1,7 +1,17 @@
 <script setup>
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { PhArrowUpRight, PhArrowLeft, PhTerminalWindow, PhPawPrint, PhPlugsConnected, PhQrCode, PhArrowsOutSimple } from '@phosphor-icons/vue'
+import { site } from '../content/site'
+import agent from '../assets/scenes/agent.webp'
+import pocket from '../assets/scenes/pocket.webp'
+import server from '../assets/scenes/server.webp'
+import transfer from '../assets/scenes/transfer.webp'
+import air from '../assets/scenes/air.webp'
+import detect from '../assets/scenes/detect.webp'
+import gallery from '../assets/scenes/gallery.webp'
+import fur from '../assets/scenes/fur.webp'
+import cube from '../assets/scenes/cube.webp'
 import { software } from '../content/software'
 
 defineEmits(['preview-image'])
@@ -9,8 +19,28 @@ const route = useRoute()
 const icons = [PhTerminalWindow, PhPawPrint, PhPlugsConnected, PhQrCode]
 const key = item => item.path.split('/').at(-1)
 const current = computed(() => software.find(item => key(item) === route.query.app) || software[0])
+const art = { sky:agent, coral:pocket, mint:server, amber:transfer }
+const previews = {
+  hscode: [['任务工作台'], ['文件阅读','/hscode/file-viewer.png']],
+  'desktop-assistant': [['桌面伙伴'],['文件口袋','/desktop-assistant/pocket.png'],['持续提醒','/desktop-assistant/reminders.png'],['气泡外观','/desktop-assistant/bubbles.png']],
+  easyssh: [['文件与终端'],['GPU 与任务日志','/easyssh/monitoring.svg']],
+  qrdrop: [['电脑端文件'],['文字互传','/qrdrop/desktop-text.webp'],['手机端','/qrdrop/mobile.webp']]
+}
+const catalog = [
+  ['yqdet','YQDet', ['YOLOv11 粗筛','Qwen3-VL 分析','交互筛选','历史回溯'],detect],
+  ['uav','无人机定位', ['跨视角检索','昇腾部署','论文成果'],air],
+  ['cpp','图像检索',['并发接入','多层缓存','语义检索','图像压缩','内存管理'],gallery],
+  ['qt','Qt 斗地主',['对局规则','发牌动画','机器人决策','出牌交互'],null],
+  ['srgan','图像超分',['重建质量','推理服务','论文与结项'],fur]
+].map(([slug,title,steps,cover],i)=>({slug,title,steps,cover,...site.projects[i]}))
+const project=computed(()=> catalog.find(p=>p.slug===route.query.work))
+const tabs=computed(()=>previews[key(current.value)] || [['界面预览']])
+const selected=ref(0)
+const divider=ref(56)
+const photo=computed(()=>tabs.value[selected.value]?.[1]||current.value.image)
+watch([current,project],()=>selected.value=0)
 onMounted(() => {
-  document.title = '我的项目 — 软件与工具 | Kaiji Hou'
+  document.title = '我的项目 — 软件与工程 | Kaiji Hou'
   window.scrollTo({ top: 0, behavior: 'instant' })
 })
 onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
@@ -20,10 +50,23 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
   <main id="my-projects-main" class="studio-lab" tabindex="-1">
     <div class="page-width">
       <header>
+        <div class="banner" :class="project?.slug" :key="project?.slug||current.path" :style="{'--pic':'url('+(project ? project.cover : art[current.tone] || cube)+')','--cut':divider+'%'}" aria-hidden="true">
+          <div v-if="project?.slug==='qt'" class="hand">
+            <span v-for="(card,i) in ['10♠','J♥','Q♣','K♦','A♠']" :key="card" :style="{'--i':i-2}">{{card}}</span>
+          </div>
+        </div>
         <RouterLink to="/"><PhArrowLeft/>返回主页</RouterLink>
         <h1>我的项目</h1>
-        <p>SOFTWARE　 /　 0{{ software.length }}</p>
+        <div class="switch">
+          <RouterLink :to="{query:{app:key(current)}}" :class="{active:!project}" replace>软件工具 <small>0{{software.length}}</small></RouterLink>
+          <RouterLink :to="{query:{work:catalog[0].slug,app:key(current)}}" :class="{active:project}" replace>工程项目 <small>0{{catalog.length}}</small></RouterLink>
+        </div>
+        <label v-if="project?.slug==='srgan'" class="compare">模糊
+          <input type="range" min="15" max="90" v-model="divider" aria-label="拖动对比清晰度示意">
+          清晰 · 示意
+        </label>
       </header>
+      <template v-if="!project">
       <nav aria-label="选择软件">
         <RouterLink v-for="(app,i) in software" :key="app.path" :to="{query:{app:key(app)}}" replace :class="{chosen:app===current}">
           <component :is="icons[i] || PhTerminalWindow" :size="25" weight="duotone" />
@@ -35,14 +78,40 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
           <span>{{ current.category }}</span>
           <h2>{{ current.name }}</h2>
           <p>{{ current.summary }}</p>
-          <ul><li v-for="f in current.features" :key="f">{{f}}</li></ul>
+          <div class="steps" role="group" aria-label="切换界面预览">
+            <button v-for="([label],i) in tabs" :key="label" :aria-pressed="selected===i" @click="selected=i">{{label}}</button>
+          </div>
           <RouterLink class="launch" :to="current.path">进入项目 <PhArrowUpRight/></RouterLink>
         </div>
-        <button @click="$emit('preview-image', current.image, current.name)" :aria-label="'放大'+current.name+'预览'">
-          <img :src="current.image" :alt="current.name+' 界面预览'">
+        <button class="shot" @click="$emit('preview-image', photo, current.name+' · '+tabs[selected][0])" :aria-label="'放大'+current.name+'预览'">
+          <img class="entry" :key="photo" :src="photo" :alt="current.name+tabs[selected][0]">
           <span><PhArrowsOutSimple/> 放大界面</span>
         </button>
       </article>
+      </template>
+      <template v-else>
+        <nav class="projects" aria-label="选择工程项目">
+          <RouterLink v-for="item in catalog" :key="item.slug" :to="{query:{...route.query,work:item.slug}}" replace :class="{chosen:item===project}">{{item.title}}</RouterLink>
+        </nav>
+        <article :key="project.slug" class="entry engineering">
+          <div>
+            <span>{{ project.period }}　·　{{ project.role }}</span>
+            <h2>{{ project.name }}</h2>
+            <p>{{ project.summary }}</p>
+            <div class="steps" role="group" aria-label="技术细节">
+              <button v-for="(label,i) in project.steps" :key="label" :aria-pressed="selected===i" @click="selected=i">{{label}}</button>
+            </div>
+            <p class="note entry" :key="selected" aria-live="polite">{{project.bullets[selected]}}</p>
+            <ul><li v-for="tech in project.stack" :key="tech">{{tech}}</li></ul>
+            <a v-for="(url,label) in project.links" :key="label" :href="url" target="_blank" rel="noopener" class="launch">{{label==='github'?'GitHub':'项目资料'}} <PhArrowUpRight/></a>
+            <RouterLink v-if="project.slug==='uav'" class="launch" to="/?section=publications&paper=3">相关论文 <PhArrowUpRight/></RouterLink>
+          </div>
+          <button class="shot" @click="$emit('preview-image',project.image,project.name)" :aria-label="'放大'+project.title+'原图'">
+            <img :src="project.image" :alt="project.name">
+            <span><PhArrowsOutSimple/> 查看原图</span>
+          </button>
+        </article>
+      </template>
     </div>
   </main>
 </template>
@@ -50,7 +119,30 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
 .studio-lab { overflow:clip; min-height:calc(100dvh - 72px); padding-bottom:50px; background:radial-gradient(ellipse 60% 40% at 62% 0%,var(--halo),transparent); }
 header { position:relative; isolation:isolate; color:#fff; padding:clamp(30px,4vw,60px) 0; }
 header:before { content:''; position:absolute; inset:0 -100vw; z-index:-2; background:#060614; }
-header:after { content:''; position:absolute; z-index:-1; inset:0 -12% 0 10%; background:linear-gradient(90deg,#060614 3%,transparent 63%),url('../assets/scenes/cube.webp') 60% 48% /cover; mask-image:linear-gradient(90deg,transparent,#000 20% 83%,transparent); }
+.banner { position:absolute; z-index:-1; inset:0 -5% 0 28%; background:var(--pic) center / auto 100% no-repeat; mask-image:linear-gradient(90deg,transparent,#000 32% 66%,transparent 96%); animation:light .6s ease-out; }
+@keyframes light { from { opacity:.32; transform:translateX(18px) } }
+.srgan:before { content:''; position:absolute; inset:0; background:inherit; filter:blur(5px); clip-path:inset(0 calc(100% - var(--cut)) 0 0); }
+.srgan:after,.yqdet:after { content:''; position:absolute; left:var(--cut,25%); top:0; bottom:0; width:2px; background:linear-gradient(transparent,#a5f4ff 20% 80%,transparent); box-shadow:0 0 14px #39acff; }
+.yqdet:after { animation:scan 4s ease-in-out infinite alternate; }
+@keyframes scan { from { left:24% } to { left:76% } }
+.compare { position:absolute; bottom:12px; left:66%; transform:translateX(-50%); display:flex; align-items:center; gap:9px; font-size:12px; white-space:nowrap; padding:0 14px; border-radius:28px; background:#050c20ce; }
+.compare input { width:clamp(96px,14vw,256px); height:36px; accent-color:#ffda93; cursor:ew-resize; }
+.switch { display:inline-flex; gap:4px; padding:4px; border-radius:32px; border:1px solid #ffffff30; background:#0a0b1ccc; }
+.switch a { font-size:14px; border-radius:25px; padding:8px 18px; color:#d1d4e5; }
+.switch a.active { background:#fff1d8; color:#16111d; }
+.switch small { opacity:.75; }
+nav.projects { grid-template-columns:repeat(5,1fr); }
+article.engineering { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); }
+.engineering h2 { font-size:clamp(24px,2.5vw,43px); line-height:1.36; }
+.engineering a { margin:4px 8px 0 0; padding:9px 16px; }
+.note { border-left:2px solid var(--accent); padding-left:16px; color:var(--text); }
+.steps { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0; }
+.steps button { border:1px solid var(--border); border-radius:10px; background:transparent; padding:8px 13px; font-size:13px; }
+.steps button:is([aria-pressed=true],:hover) { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.hand { display:flex; position:absolute; inset:0; align-items:center; justify-content:center; background:radial-gradient(ellipse closest-side,#26206e,transparent); }
+.hand span { font:bold clamp(20px,2vw,34px) Georgia; background:#f5ecda; border:2px solid #fff; padding:9px; box-shadow:-8px 6px 26px #02031066; color:#1d1b29; height:57%; aspect-ratio:.7; border-radius:10px; margin-inline:-3%; transform-origin:50% 140%; transform:rotate(calc(var(--i)*13deg)); animation:deal .55s ease-out; }
+.hand span:nth-child(even){color:#bc3434}
+@keyframes deal { from{transform:translateY(30%) rotate(0)} }
 header a,article a,button span, nav a { display:inline-flex; gap:10px; align-items:center; }
 header a { font-size:14px; color:#e1daff; }
 h1 { font-size:clamp(42px,5vw,84px); line-height:1.25; margin:22px 0 10px; }
@@ -69,17 +161,28 @@ li { font-size:13px; color:var(--muted); }
 li:before { content:'✦'; margin-right:7px; color:var(--accent); }
 .launch { border-radius:32px; color:var(--bg); background:var(--text); padding:10px 24px; gap:20px; font-weight:600; }
 .launch svg { font-size:20px; }
-button { isolation:isolate; position:relative; border:none; background:none; padding:0; }
-button:before { content:''; position:absolute; inset:-20% -16%; background:radial-gradient(ellipse,color-mix(in srgb,var(--glow) 54%,transparent),transparent 68%); z-index:-1; }
-button img { width:100%; max-height:450px; object-fit:contain; border-radius:12px; border:4px solid #373645; background:#191a24; transform:perspective(1300px) rotateY(-9deg) rotateX(4deg); transition:transform .55s; box-shadow:0 24px 46px #03031b33; }
-button:hover img { transform:none; }
-button span { position:absolute; bottom:12px; right:10px; background:#151621dd; color:white; padding:7px 14px; border-radius:25px; font-size:12px; }
+.shot { isolation:isolate; position:relative; border:none; background:none; padding:0; }
+.shot:before { content:''; position:absolute; inset:-20% -16%; background:radial-gradient(ellipse,color-mix(in srgb,var(--glow) 54%,transparent),transparent 68%); z-index:-1; }
+.shot img { width:100%; max-height:450px; object-fit:contain; border-radius:12px; border:4px solid #373645; background:#191a24; transform:perspective(1300px) rotateY(-9deg) rotateX(4deg); transition:transform .55s; box-shadow:0 24px 46px #03031b33; }
+.shot:hover img { transform:none; }
+.shot span { position:absolute; bottom:12px; right:10px; background:#151621dd; color:white; padding:7px 14px; border-radius:25px; font-size:12px; }
 @media(max-width:760px) {
-  header:after { inset:0 -25% 0 0; background-position:70% center; }
+  .banner { inset:0 -13% 39px 13%; background-position:75% center; mask-image:linear-gradient(90deg,transparent 4%,#000 50% 90%,transparent); }
+  header:has(.compare) { padding-bottom:66px; }
+  .compare { left:50%; bottom:10px; }
+  .switch a { font-size:13px; padding:8px 12px; }
+  .hand { padding-left:27%; }
+  .hand span { margin-inline:-7%; height:49%; font-size:15px; padding:5px; }
+  nav.projects { grid-template-columns:repeat(5,auto); }
+  nav.projects a { font-size:clamp(10px,2.8vw,13px); padding-inline:1px; }
+  article.engineering { grid-template-columns:1fr; }
+  .shot img { max-height:260px; }
+  .shot { width:100%; }
+  h1 { text-shadow:0 2px 15px #020314; }
   nav a { flex-direction:column; font-size:12px; text-align:center; gap:5px; padding:15px 0; }
   article { grid-template-columns:1fr; gap:30px; }
-  button { grid-row:1; }
-  button img { transform:none; }
+  .shot { grid-row:1; }
+  .shot img { transform:none; }
   article p { font-size:14px; }
 }
 </style>
