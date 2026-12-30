@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { framing,river } from './river'
 import day from '../assets/home/book-art.webp'
 import nightArt from '../assets/home/studio-art.webp'
 import dayPhone from '../assets/home/book-portrait.webp'
@@ -8,6 +9,7 @@ import nightPhone from '../assets/home/studio-portrait.webp'
 const props = defineProps({ night: Boolean, chapter: Number })
 const stage = ref(null)
 const effects = ref(null)
+const photo=ref(null)
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 const portrait = window.matchMedia('(max-aspect-ratio: 1/1)')
 function move(event) {
@@ -33,6 +35,9 @@ function size() {
   const ratio = Math.min(devicePixelRatio, 1.5)
   canvas.width = Math.round(canvas.clientWidth * ratio)
   canvas.height = Math.round(canvas.clientHeight * ratio)
+  // The reduced-motion stylesheet hides the canvas, but the room is still interactive.
+  const f=framing(stage.value.clientWidth,stage.value.clientHeight,portrait.matches)
+  for(const k of ['width','height','left','top'])stage.value.parentElement.style.setProperty('--art-'+k,f[k]+'px')
 }
 function paint(t) {
   frame = requestAnimationFrame(paint)
@@ -45,6 +50,12 @@ function paint(t) {
   const phone = portrait.matches
   ctx.clearRect(0, 0, w, h)
   const raining = props.night
+  if(raining){
+    const f=framing(w,h,phone)
+    ctx.save();ctx.translate(f.left,f.top);ctx.scale(f.scale,f.scale)
+    river(ctx,photo.value,phone,t/1000)
+    ctx.restore()
+  }
   const count = raining ? (phone ? 76 : 135) : (phone ? 12 : 25)
   for (let i = 0; i < count; i++) {
     const p = drops[i]
@@ -105,7 +116,7 @@ onBeforeUnmount(() => {
     <Transition name="reveal">
       <picture :key="night" :class="night ? 'window' : 'paper'" :data-chapter="night ? null : chapter">
         <source media="(max-aspect-ratio: 1/1)" :srcset="night ? nightPhone : dayPhone">
-        <img :src="night ? nightArt : day" alt="" fetchpriority="high" draggable="false">
+        <img ref="photo" :src="night ? nightArt : day" alt="" fetchpriority="high" draggable="false">
       </picture>
     </Transition>
     <canvas ref="effects"></canvas>
@@ -118,6 +129,9 @@ onBeforeUnmount(() => {
 img { object-fit: cover; transform: translate(var(--mx, 0),var(--my, 0)) scale(1.014); transition: transform 1.1s cubic-bezier(.15,.69,.2,1); }
 .paper img { object-position: 52% 23%; }
 .window img { object-position: center 34%; }
+.art canvas {transform:translate(var(--mx,0),var(--my,0)) scale(1.014);transition:transform 1.1s cubic-bezier(.15,.69,.2,1)}
+.art { perspective:1000px }
+.art::after {content:'';position:absolute;inset:-6%;background:radial-gradient(ellipse 40% 60% at 8% 95%,#ffa54019,transparent),radial-gradient(ellipse at 91% 8%,#94cfff17,transparent 42%);transform:translate(calc(var(--mx,0%) * -4),calc(var(--my,0%) * -3));transition:transform .8s;mix-blend-mode:screen}
 picture { transition: transform 1.15s cubic-bezier(.24,.72,.16,1); }
 .paper[data-chapter="0"] { transform-origin: 47% 40%; transform: scale(1.052); }
 .paper[data-chapter="1"] { transform-origin: 76% 46%; transform: scale(1.037); }

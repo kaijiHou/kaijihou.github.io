@@ -65,7 +65,8 @@ export const site = {
         'MCFA: Multi-Scale Cascade and Feature Adaptive Alignment Network for Cross-View Geo-Localization',
       venue: 'Sensors (JCR Q2, SCI)',
       year: '2025',
-      authors: 'Kaiji Hou, ...',
+      authors: 'Kaiji Hou, Qiang Tong, Na Yan, Xiulei Liu, Shoulu Hou',
+      doi: '10.3390/s25144519', pages: '4519',
       image: '/papers/mcfa.jpg',
       abstract:
         '跨视角地理定位（CVGL）因无人机与卫星图像在视角和场景布局上的剧烈差异面临巨大挑战。本文提出多尺度级联与特征自适应对齐网络（MCFA），包含多尺度级联模块（MSCM）和特征自适应对齐模块（FAAM）。MSCM 通过关联与融合捕获目标邻近区域特征，增强模型鲁棒性；FAAM 通过动态加权特征对齐，自适应调整跨视角特征差异，实现无人机与卫星图像间的精准对齐。',
@@ -80,13 +81,14 @@ export const site = {
       title: 'Structural Perception Enhancement for Cross-View Geo-Localization',
       venue: 'PRCV (CCF C)',
       year: '2025',
-      authors: 'Kaiji Hou, ...',
+      authors: 'Na Yan, Qiang Tong, Kaiji Hou, Xiulei Liu, Shoulu Hou',
+      doi: '10.1007/978-981-95-5628-1_33', pages: '478--492', published: '2026',
       image: '/papers/spe.jpg',
       abstract:
         '由于无人机（UAV）与卫星图像之间的视角和场景布局存在巨大差异，跨视角地理定位（CVGL）面临显著挑战。现有方法主要强调全局语义特征提取，但往往忽略细粒度局部区域，且在跨视角特征对齐方面存在困难。为此，我们提出结构感知增强（SPE）网络，基于 DINOv2 骨干架构，集成局部区域挖掘模块（LRMM），用于提取判别性区域特征并实现精确的跨视角特征对齐。此外，引入样本再平衡策略（SRS）以解决卫星图像稀缺和样本不平衡导致的训练不稳定问题。',
       links: {
-        paper: 'https://link.springer.com/chapter/10.1007/978-981-95-5699-1_34',
-        code: '',
+        paper: 'https://link.springer.com/chapter/10.1007/978-981-95-5628-1_33',
+        code: 'https://github.com/kaijiHou/SPE-Net',
       },
       tags: ['DINOv2', 'Cross-view', 'Retrieval'],
       highlight: 'R@1 +0.44%、AP +0.96%',
@@ -95,12 +97,13 @@ export const site = {
       title: 'Geometry-Aware Diffusion for Controllable Multi-View Aerial Generation (View-Diff)',
       venue: 'PRCV (CCF C)',
       year: '2025',
-      authors: 'Kaiji Hou, ...',
+      authors: 'Na Yan, Siyu Zhu, Kaiji Hou, Xiulei Liu, Qiang Tong',
+      doi: '10.1007/978-981-95-5699-1_34', pages: '493--506', published: '2026',
       image: '/papers/viewdiff.jpg',
       abstract:
         '多视角图像生成常因三维场景理解不足导致几何不一致与纹理不连续。本文提出 View-Diff，一个几何感知的双分支扩散框架。核心创新：1）双分支流水线——视角变换分支精确变换已知区域，空间引导模块利用场景几何特征引导未知区域真实补全，保持跨视角空间一致性；2）优化感知模块——引入结构保持感知损失，增强已知区域特征保持，提升整体一致性。',
       links: {
-        paper: 'https://link.springer.com/chapter/10.1007/978-981-95-5628-1_33',
+        paper: 'https://link.springer.com/chapter/10.1007/978-981-95-5699-1_34',
         code: '',
       },
       tags: ['Diffusion', 'Aerial', 'Multi-view'],

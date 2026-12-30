@@ -1,15 +1,17 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onBeforeUnmount, onMounted, nextTick } from 'vue'
 import { PhArrowLeft, PhArrowRight, PhArrowUpRight, PhCaretDown, PhList, PhMoonStars, PhRadioButton, PhSun } from '@phosphor-icons/vue'
+import { PhMagnifyingGlass, PhCornersOut, PhX, PhClock } from '@phosphor-icons/vue'
+import RoomObjects from './RoomObjects.vue'
 import KaiBrand from './KaiBrand.vue'
 import RainSound from './RainSound.vue'
 import SceneArt from './SceneArt.vue'
 
 const props = defineProps({
-  night: Boolean, person: { type: Object, required: true },
+  clock:Date,period:String,night: Boolean, person: { type: Object, required: true },
   nav: { type: Array, required: true }, menuOpen: Boolean,
 })
-const emit = defineEmits(['navigate', 'open-menu', 'appearance'])
+const emit = defineEmits(['navigate', 'open-menu', 'appearance','search','jump'])
 const links = computed(() => props.nav.filter(item => item.id !== 'honors'))
 const chapters = [
   { title: '研究', id: 'publications', line: '不同视角，同一处风景。', action: '阅读论文' },
@@ -19,11 +21,34 @@ const chapters = [
 const intro = { line: '我做视觉算法，也写故事。', action: '我的作品', id: 'my-projects' }
 const selected = ref(null)
 const page = computed(() => chapters[selected.value] || intro)
-const marker = computed(() => selected.value ?? chapters.length - 1)
+const marker = computed(() => selected.value ?? -1)
 function turn(delta) {
   selected.value = (marker.value + delta + chapters.length) % chapters.length
 }
+const immersed=ref(false), cover=ref(),secret=ref(false), idle=ref(false)
+let recent=[],quiet
+const time=computed(()=>props.clock.toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))
+function immerse(){
+  immersed.value=!immersed.value
+  if(immersed.value){
+    window.scrollTo({top:0,behavior:'instant'})
+    nextTick(()=>cover.value.querySelector('.exit-view')?.focus({preventScroll:true}))
+    wake()
+  }else nextTick(()=>cover.value.querySelector('.immersive')?.focus({preventScroll:true}))
+}
+function wake(){
+  if(!immersed.value)return
+  idle.value=false;clearTimeout(quiet);quiet=setTimeout(()=>idle.value=true,2400)
+}
+function keys(e){
+  if(e.key==='Escape' && immersed.value)immerse()
+}
+defineExpose({immerse})
+onMounted(()=>window.addEventListener('keydown',keys))
+onBeforeUnmount(()=>{clearTimeout(quiet);window.removeEventListener('keydown',keys)})
 function reset() {
+  const now=performance.now();recent=recent.filter(t=>now-t<1700);recent.push(now)
+  if(recent.length===3){secret.value=!secret.value;recent=[]}
   selected.value = null
   emit('navigate', 'top')
 }
@@ -31,15 +56,18 @@ const art = ref(null)
 </script>
 
 <template>
-  <section id="top" class="cover" :class="night ? 'studio' : 'book'" aria-labelledby="hero-title"
+  <section id="top" ref="cover" class="cover" :class="[night?'studio':'book',{immersed,secret}]" :data-period="period" @pointerdown="wake" @mousemove="wake" aria-labelledby="hero-title"
     tabindex="-1" @pointermove="art?.move($event)" @pointerleave="art?.center()">
     <SceneArt ref="art" :night="night" :chapter="selected" />
-    <header class="cover-head">
+    <button v-if="immersed" class="exit-view" :class="{idle}" aria-label="退出沉浸模式" @click="immerse"><PhX :size="21"/> 退出</button>
+    <header class="cover-head" :inert="immersed">
       <KaiBrand @click="reset" />
       <nav v-if="!night" class="book-nav" aria-label="主导航">
         <button v-for="item in links" :key="item.id" @click="emit('navigate', item.id)">{{ item.label }}</button>
       </nav>
       <div class="quick">
+        <button class="glass-tool" @click="emit('search')" title="全站搜索 · Ctrl K" aria-label="搜索与快捷操作"><PhMagnifyingGlass :size="23" weight="bold"/></button>
+        <button class="glass-tool immersive" @click="immerse" aria-label="沉浸模式" title="沉浸模式"><PhCornersOut :size="23" weight="bold"/></button>
         <RainSound v-if="night" />
         <a :href="person.links.github" target="_blank" rel="noopener noreferrer">GitHub <PhArrowUpRight /></a>
         <button class="open-nav" aria-label="打开导航" :aria-expanded="menuOpen" aria-controls="mobile-menu" @click="emit('open-menu')">
@@ -48,7 +76,8 @@ const art = ref(null)
       </div>
     </header>
 
-    <div :key="night" class="intro">
+    <RoomObjects v-if="night&&!immersed" :time="time" @go="emit('navigate',$event)"/>
+    <div :key="night" class="intro" :inert="immersed">
       <div v-if="!night" class="city">{{ person.location }} <span>/</span> WUHAN</div>
       <h1 id="hero-title">{{ person.name }}<span lang="en">{{ person.nameEn }}</span></h1>
       <p v-if="night" class="role">算法工程师，也写小说。</p>
@@ -61,14 +90,14 @@ const art = ref(null)
       </div>
     </div>
 
-    <nav v-if="night" class="pins" aria-label="工作室入口">
+    <nav v-if="night" :inert="immersed" class="pins" aria-label="工作室入口">
       <button v-for="link in chapters" :key="link.id" class="pin" :class="'pin-' + link.id" @click="emit('navigate', link.id)">
         <span>{{ nav.find(item => item.id === link.id).label }} <PhArrowUpRight /></span>
         <PhRadioButton class="pin-target" weight="bold" :size="24" />
       </button>
     </nav>
 
-    <footer class="cover-footer">
+    <footer class="cover-footer" :inert="immersed">
       <div class="switch" role="group" aria-label="切换首页场景">
         <button :aria-pressed="!night" title="白昼 · 纸上江城" @click="emit('appearance', 'light')"><PhSun weight="bold" />白昼</button>
         <button :aria-pressed="night" title="夜晚 · 临江工作室" @click="emit('appearance', 'dark')"><PhMoonStars weight="fill" />夜晚</button>
@@ -88,6 +117,7 @@ const art = ref(null)
         </div>
       </template>
     </footer>
+    <button class="local-clock" v-if="!immersed" @click="emit('jump','auto')" :title="period?'跟随武汉时间':'恢复自动切换'" aria-label="跟随武汉时间"><PhClock/> 武汉 {{time}} {{period}}</button>
   </section>
 </template>
 

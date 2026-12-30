@@ -4,6 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { site } from './content/site'
 import { PhList, PhMoonStars, PhSun } from '@phosphor-icons/vue'
 import PortfolioStory from './components/PortfolioStory.vue'
+import FlightCursor from './components/FlightCursor.vue'
+import Finder from './components/Finder.vue'
+import { PhMagnifyingGlass } from '@phosphor-icons/vue'
 import HomeScene from './components/HomeScene.vue'
 import KaiBrand from './components/KaiBrand.vue'
 
@@ -17,24 +20,31 @@ const contentId = computed(() => route.meta.contentId || (isHomePage.value ? 'ma
 const menuOpen = ref(false)
 // Shareable scene URLs override the saved preference only for this visit.
 const scenes = { day: 'light', night: 'dark' }
+const cursorFX=ref(), finder=ref(), home=ref(), story=ref()
+const clock=ref(new Date())
+let timer
+const hour=computed(()=>(clock.value.getUTCHours()+8)%24)
+const period=computed(()=>hour.value<6||hour.value>=19?'深夜':hour.value<9?'清晨':hour.value<17?'白昼':'黄昏')
+const automatic=ref(true)
+function timed(){return hour.value>=6&&hour.value<17?'light':'dark'}
 function initialTheme() {
   try {
     const chosen = localStorage.getItem('kaiplay.appearance')
-    if (chosen === 'light' || chosen === 'dark') return chosen
+    if (chosen === 'light' || chosen === 'dark') {automatic.value=false;return chosen}
   } catch { /* The switch also works when storage is disabled. */ }
-  const hour = (new Date().getUTCHours() + 8) % 24
-  return hour >= 6 && hour < 18 ? 'light' : 'dark'
+  return timed()
 }
 const theme = ref(initialTheme())
 const pastCover = ref(false)
 watch(() => route.query.scene, scene => {
-  if (scene === 'day' || scene === 'night') theme.value = scenes[scene]
+  if (scene === 'day' || scene === 'night') { automatic.value=false;theme.value = scenes[scene] }
 }, { immediate: true })
-function chooseTheme(value) {
+async function chooseTheme(value) {
+  automatic.value=false
   theme.value = value
   try { localStorage.setItem('kaiplay.appearance', value) } catch { /* private browsing */ }
   if (route.query.scene) {
-    router.replace({ query: { ...route.query, scene: value === 'dark' ? 'night' : 'day' }, hash: route.hash })
+    await router.replace({ query: { ...route.query, scene: value === 'dark' ? 'night' : 'day' }, hash: route.hash })
   }
 }
 const activeSection = ref('')
@@ -79,6 +89,29 @@ async function navigate(id) {
   target.focus({ preventScroll: true })
   target.scrollIntoView({ behavior: reducedMotion() || returning ? 'instant' : 'smooth', block: 'start' })
   activeSection.value = id
+}
+async function jump(id) {
+  if(id==='cursor')return cursorFX.value.toggle()
+  if(id.startsWith('/'))return router.push(id)
+  if(['day','night','auto','immersive'].includes(id)){
+    if(id==='auto'){
+      try{localStorage.removeItem('kaiplay.appearance')}catch{}
+      const query={...route.query};delete query.scene
+      await router.replace({query});automatic.value=true;theme.value=timed()
+    }else if(id!=='immersive')await chooseTheme(scenes[id])
+    await navigate('top')
+    if(id==='immersive')home.value?.immerse()
+  }else if(id.startsWith('paper:')){
+    await navigate('publications');story.value?.selectPaper(Number(id.slice(6)))
+  }else if(['graph','journey'].includes(id)){
+    await navigate(id==='graph'?'about':'experience');story.value?.explore(id)
+  }else await navigate(id)
+}
+function shortcuts(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+    e.preventDefault()
+    if(!document.querySelector('dialog[open],.immersed'))finder.value.open()
+  }
 }
 function skipContent() { document.getElementById(contentId.value)?.focus() }
 function focusSoftwareContent() {
@@ -130,10 +163,14 @@ onMounted(() => {
     document.getElementById(route.query.section)?.scrollIntoView({behavior:'instant'})
   }
   onScroll()
+  window.addEventListener('keydown',shortcuts)
+  timer=setInterval(()=>{clock.value=new Date();if(automatic.value)theme.value=timed()},30000)
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize)
 })
 onUnmounted(() => {
+  clearInterval(timer)
+  window.removeEventListener('keydown',shortcuts)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
 })
@@ -141,6 +178,8 @@ onUnmounted(() => {
 
 <template>
   <div class="portfolio" :data-theme="theme">
+  <FlightCursor ref="cursorFX"/>
+  <Finder ref="finder" @go="jump"/>
   <a class="skip-link" :href="'#' + contentId" @click.prevent="skipContent">跳到正文</a>
   <header v-if="!isHomePage || pastCover" class="topbar" :class="{ 'topbar--floating': isHomePage }">
     <div class="topbar__inner">
@@ -150,6 +189,7 @@ onUnmounted(() => {
         <button class="nav-contact" @click="navigate('contact')">联系我</button>
       </nav>
       <div class="header-tools">
+        <button class="theme-toggle locate" @click="finder.open()" aria-label="全站搜索" title="搜索与快捷操作 (Ctrl K)"><PhMagnifyingGlass :size="20"/></button>
         <button class="theme-toggle" @click="chooseTheme(theme === 'dark' ? 'light' : 'dark')"
           :aria-label="theme === 'dark' ? '切换浅色外观' : '切换深色外观'">
           <component :is="theme === 'dark' ? PhSun : PhMoonStars" :size="20" />
@@ -176,10 +216,10 @@ onUnmounted(() => {
   </router-view>
 
   <main v-else id="main-content" tabindex="-1">
-    <HomeScene :night="theme === 'dark'" :person="site.person" :nav="nav" :menu-open="menuOpen"
+    <HomeScene ref="home" :clock="clock" :period="automatic?period:''" @search="finder.open()" @jump="jump" :night="theme === 'dark'" :person="site.person" :nav="nav" :menu-open="menuOpen"
       @navigate="navigate" @open-menu="openMenu" @appearance="chooseTheme" />
 
-    <PortfolioStory @navigate="navigate" @preview-image="openImage" />
+    <PortfolioStory ref="story" @navigate="navigate" @preview-image="openImage" />
     <button v-if="showBackTop" class="back-to-top" @click="navigate('top')" aria-label="回到顶部">↑</button>
   </main>
 
@@ -188,6 +228,9 @@ onUnmounted(() => {
 </template>
 
 <style>
+html:has(dialog[open],.immersed){overflow:hidden}
+@media(min-width:881px) and (max-width:1130px){.portfolio .topbar__inner{gap:8px;width:96%}.portfolio .nav button{padding-inline:6px;font-size:12px}.portfolio .header-tools{gap:1px}.portfolio .nav{gap:2px}}
+@media(max-width:390px){.portfolio .header-tools{gap:4px}.portfolio .theme-toggle{width:36px;height:36px}.portfolio .topbar__inner{gap:4px}}
 .software-forward-enter-active, .software-back-enter-active { transition: opacity .3s ease, transform .36s cubic-bezier(.2,.75,.25,1); }
 .software-forward-leave-active, .software-back-leave-active { transition: opacity .15s ease, transform .15s ease; }
 .software-forward-enter-from { opacity: 0; transform: translateY(16px); }

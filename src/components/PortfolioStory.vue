@@ -4,13 +4,15 @@ import { PhArrowUpRight, PhArrowLeft, PhArrowRight, PhArrowsOutSimple, PhArrowUp
 import { useRoute, useRouter } from 'vue-router'
 import { site } from '../content/site'
 import { software } from '../content/software'
+import TechOrbit from './TechOrbit.vue'
+import Journey from './Journey.vue'
 import ResearchScene from './ResearchScene.vue'
 import air from '../assets/scenes/air.webp'
 import orbit from '../assets/scenes/orbit.webp'
 import structure from '../assets/scenes/structure.webp'
 import view from '../assets/scenes/view.webp'
 
-defineEmits(['navigate','preview-image'])
+const emit=defineEmits(['navigate','preview-image'])
 const roles = ['武汉研发','北京旷视','北京研搜']
 const duties = [
   ['目标检测','终端部署','系统集成','智能体','执行追踪'],
@@ -36,10 +38,42 @@ const initial = Number(route.query.paper) - 1
 const active = ref(site.publications[initial] ? initial : 0)
 function selectPaper(index) {
   active.value = index
+  english.value=false;copied.value=''
   router.replace({query:{...route.query,section:'publications',paper:index+1}})
 }
 const paper = computed(() => site.publications[active.value])
-const profile = ref(2)
+const profile = ref(3), journey=ref(), english=ref(false), copied=ref('')
+const summaries=[
+ 'UAV images of a single site can look very different as the aircraft changes direction. Spatial adaptive alignment brings the aerial and satellite features closer. Circular gating then combines neighboring directions while preserving directional cues. Mean UAV-to-satellite Recall@1 on University-1652 reached 94.63% across three runs.',
+ 'MCFA combines features from several spatial scales to capture a landmark and its surroundings. Adaptive weighting aligns these features across drone and satellite imagery, helping retrieval when the apparent layout changes.',
+ 'SPE extracts distinctive local regions from DINOv2 features and aligns them across views. A sample rebalancing strategy addresses the scarcity of satellite images relative to drone views during training.',
+ 'View-Diff separates viewpoint transformation from completion. One branch projects visible content into a new view. A second uses geometric cues to guide diffusion in unseen regions, while a structure-preserving perceptual loss keeps known content consistent.'
+]
+const bib=computed(()=>{
+ const p=paper.value, article=active.value<2
+ const fields={title:'{'+p.title.replace(' (View-Diff)','')+'}',author:p.authors.split(', ').join(' and '),year:p.published||p.year}
+ if(article)fields.journal=p.venue.split(' ')[0]
+ else fields.booktitle='Pattern Recognition and Computer Vision'
+ if(active.value===1)Object.assign(fields,{volume:'25',number:'14'})
+ if(p.pages)fields.pages=p.pages
+ if(p.doi)fields.doi=p.doi
+ if(p.status)fields.note='Accepted'
+ return '@'+(article?'article':'inproceedings')+'{'+p.authors.split(',')[0].split(' ').at(-1)+(p.published||p.year)+['Direction','MCFA','SPE','ViewDiff'][active.value]+',\n  '+Object.entries(fields).map(([k,v])=>k+' = {'+v+'}').join(',\n  ')+'\n}'
+})
+function openAbstract(){copied.value='';english.value=false;abstractDialog.value.showModal()}
+async function cite(){
+ const data=bib.value
+ try{await navigator.clipboard.writeText(data);copied.value='已复制 BibTeX'}
+ catch{
+   const url=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}))
+   const link=document.createElement('a');link.href=url;link.download='paper.bib';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+   copied.value='已请求下载 .bib'
+ }
+}
+function explore(id){if(id==='graph')profile.value=3;else journey.value.open(job.value)}
+async function jumpPaper(i){await router.replace({query:{...route.query,section:'publications',paper:i+1}});active.value=i;emit('navigate','publications')}
+function jumpJob(i){job.value=i;focus.value=null;emit('navigate','experience')}
+defineExpose({explore,selectPaper})
 const specialtyIcons = [PhGraph, PhCube, PhStack, PhChartScatter, PhCpu]
 const abstractDialog = ref(null)
 const num = n => String(n + 1).padStart(2, '0')
@@ -59,7 +93,8 @@ function swipe(e) {
 <template>
 <div class="story">
   <section id="experience" class="spread page-width" tabindex="-1" aria-labelledby="experience-title">
-    <div class="story-head"><div><small>01　/　EXPERIENCE</small><h2 id="experience-title">工作经历</h2></div><span class="route-line"><PhMapPin/> 北京　⟶　武汉</span></div>
+    <div class="story-head"><div><small>01　/　EXPERIENCE</small><h2 id="experience-title">工作经历</h2></div><button class="route-line atlas-open" @click="explore('journey')"><PhMapPin/> 城市足迹 <PhArrowUpRight/></button></div>
+    <Journey ref="journey" @job="jumpJob" @paper="jumpPaper"/>
     <div class="career">
       <div class="stops" :class="{beijing:job>0}" role="group" aria-label="工作时间线">
         <button v-for="(role,i) in site.experience" :key="role.company" :aria-pressed="job===i" @click="job=i;focus=null">
@@ -82,7 +117,7 @@ function swipe(e) {
     </div>
   </section>
 
-  <section id="publications" class="theater" tabindex="-1" aria-labelledby="publications-title" @keydown.left.prevent="next(-1)" @keydown.right.prevent="next(1)">
+  <section id="publications" class="theater" tabindex="-1" aria-labelledby="publications-title" @keydown.left.prevent="!abstractDialog.open && next(-1)" @keydown.right.prevent="!abstractDialog.open && next(1)">
     <div class="page-width">
       <div class="story-head"><div><small>02　/　SELECTED RESEARCH</small><h2 id="publications-title">研究与论文</h2></div>
         <div class="arrows"><span>{{ num(active) }}　/　{{ num(site.publications.length-1) }}</span>
@@ -95,11 +130,11 @@ function swipe(e) {
         <article class="paper-copy entry" :key="active" aria-live="polite">
           <div class="meta">{{ paper.venue }}　/　{{ paper.year }}　{{ paper.status }}</div>
           <h3 lang="en">{{ paper.title }}</h3>
-          <p class="by">{{ paper.authors }}</p>
+          <p class="by">houkaiji</p>
           <p>{{ explanations[active] || paper.abstract }}</p>
           <strong>{{ paper.highlight }}</strong>
           <div class="actions">
-            <button class="solid" @click="abstractDialog.showModal()"><PhBookOpen/>阅读摘要</button>
+            <button class="solid" @click="openAbstract"><PhBookOpen/>阅读摘要</button>
             <button @click="$emit('preview-image',paper.image,paper.title)"><PhArrowsOutSimple/>方法原图</button>
             <a v-if="paper.links.paper" :href="paper.links.paper" target="_blank" rel="noopener">论文 <PhArrowUpRight/></a>
             <a v-if="paper.links.code" :href="paper.links.code" target="_blank" rel="noopener">代码 ↗</a>
@@ -113,10 +148,16 @@ function swipe(e) {
         </button>
       </div>
     </div>
-    <dialog ref="abstractDialog" class="abstract" aria-label="论文摘要" @click.self="abstractDialog.close()">
+    <dialog ref="abstractDialog" class="abstract" @keydown.stop aria-label="论文摘要" @click.self="abstractDialog.close()">
       <form method="dialog"><button autofocus aria-label="关闭摘要">×</button>
         <small>{{ paper.venue }}　/　{{ paper.year }}</small>
-        <h3>{{ paper.title }}</h3><p>{{ paper.authors }}</p><p>{{ paper.abstract }}</p>
+        <h3>{{ paper.title }}</h3><p>houkaiji</p>
+        <div class="reading">
+          <button type="button" :aria-pressed="!english" @click="english=false">中文</button>
+          <button type="button" :aria-pressed="english" @click="english=true">English</button>
+          <button type="button" @click="cite" title="引用使用论文完整署名" aria-live="polite">{{copied||'复制 BibTeX'}}</button>
+        </div>
+        <p :lang="english?'en':'zh-CN'">{{ english?summaries[active]:paper.abstract }}</p>
         <div class="skills"><span v-for="tag in paper.tags" :key="tag">{{ tag }}</span></div>
       </form>
     </dialog>
@@ -144,7 +185,7 @@ function swipe(e) {
       <a :href="site.person.links.github" target="_blank" rel="noopener">GitHub <PhArrowUpRight/></a>
     </div>
     <div class="profile">
-      <div class="profile-tabs"><button v-for="(name,i) in ['技术方向','教育经历','研发实践']" :key="name" @click="profile=i" :aria-pressed="profile===i">{{ name }}</button></div>
+      <div class="profile-tabs"><button v-for="(name,i) in ['技术方向','教育经历','研发实践','技术图谱']" :key="name" @click="profile=i" :aria-pressed="profile===i">{{ name }}</button></div>
       <div class="entry" :key="profile">
         <div v-if="profile===0" class="skill-groups">
           <div v-for="{name,items} in site.person.skills" :key="name">
@@ -153,6 +194,7 @@ function swipe(e) {
           </div>
         </div>
         <template v-else-if="profile===1"><article v-for="edu in site.education" :key="edu.school"><small>{{ edu.period }}</small><h3>{{ edu.school }}</h3><p>{{ edu.degree }}</p><p>{{ edu.notes.join(' · ') }}</p></article></template>
+        <TechOrbit v-else-if="profile===3" @paper="jumpPaper"/>
         <ol v-else class="capabilities" aria-label="研发实践">
           <li v-for="(item,i) in site.person.strengths" :key="item.title">
             <component :is="specialtyIcons[i]" weight="duotone" aria-hidden="true" />
@@ -176,3 +218,14 @@ function swipe(e) {
 </div>
 </template>
 <style scoped src="./portfolio-story.css"></style>
+
+<style scoped>
+.story .atlas-open{border:1px solid var(--border);border-radius:40px;padding:0 16px;color:var(--accent);font-size:14px}
+.story .atlas-open:hover{background:var(--accent-soft)}
+.story .profile-tabs{justify-content:space-between;gap:5px}
+@media(max-width:400px){.story .profile-tabs button{font-size:13px}}
+.reading{display:flex;gap:5px;flex-wrap:wrap}
+.abstract .reading button{float:none;font:600 13px var(--font);padding:7px 12px;width:auto;border-radius:40px;border:1px solid var(--border);background:transparent;color:var(--text)}
+.abstract .reading button:is(:hover,[aria-pressed=true]){background:var(--text);color:var(--bg)}
+.abstract .reading button:last-child{margin-left:auto}
+</style>

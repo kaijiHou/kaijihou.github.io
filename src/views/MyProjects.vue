@@ -12,6 +12,7 @@ import detect from '../assets/scenes/detect.webp'
 import gallery from '../assets/scenes/gallery.webp'
 import fur from '../assets/scenes/fur.webp'
 import cube from '../assets/scenes/cube.webp'
+import RepoActivity from '../components/RepoActivity.vue'
 import SoftwareDemo from '../components/demos/SoftwareDemo.vue'
 import VisionDemo from '../components/demos/VisionDemo.vue'
 import HandDemo from '../components/demos/HandDemo.vue'
@@ -40,6 +41,25 @@ const catalog = [
 const project=computed(()=> catalog.find(p=>p.slug===route.query.work))
 const tabs=computed(()=>previews[key(current.value)] || [['界面预览']])
 const selected=ref(0)
+const workspace=ref(),offset=ref([0,0])
+let drag
+function openDesk(){
+ offset.value=[0,0]
+ workspace.value.style.width=''
+ workspace.value.style.height=''
+ workspace.value.showModal()
+}
+function press(e){
+ if(e.target.closest('button')||e.pointerType==='touch')return
+ drag=[e.clientX-offset.value[0],e.clientY-offset.value[1]]
+ e.currentTarget.setPointerCapture(e.pointerId)
+}
+function move(e){
+ if(!drag)return
+ const x=Math.max(0,(innerWidth-workspace.value.offsetWidth)/2),y=Math.max(0,(innerHeight-workspace.value.offsetHeight)/2)
+ offset.value=[Math.min(x,Math.max(-x,e.clientX-drag[0])),Math.min(y,Math.max(-y,e.clientY-drag[1]))]
+}
+const github=computed(()=>project.value?project.value.links.github?.split('/').at(-1):({'desktop-assistant':'pet-desktop',easyssh:'kjsy'})[key(current.value)])
 const showingExamples=ref(false)
 const demos={hscode:'任务拆解','desktop-assistant':'文件口袋',easyssh:'训练回放',qrdrop:'文字互传'}
 const titles={yqdet:'目标检测',uav:'跨视角定位',cpp:'图像检索',qt:'出牌规则',srgan:'图像超分'}
@@ -82,6 +102,8 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
           <h2>{{ current.name }}</h2>
           <p>{{ current.summary }}</p>
           <ul><li v-for="feature in current.features" :key="feature">{{feature}}</li></ul>
+          <RepoActivity :repo="github"/>
+          <button class="focus-demo" @click="openDesk"><PhArrowsOutSimple/> 放大体验</button>
           <RouterLink class="launch" :to="current.path">进入项目 <PhArrowUpRight/></RouterLink>
         </div>
         <div class="lab-frame">
@@ -116,7 +138,9 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
             </div>
             <p class="note entry" :key="selected" aria-live="polite">{{project.bullets[selected]}}</p>
             <ul><li v-for="tech in project.stack" :key="tech">{{tech}}</li></ul>
-            <a v-for="(url,label) in project.links" :key="label" :href="url" target="_blank" rel="noopener" class="launch">{{label==='github'?'GitHub':'项目资料'}} <PhArrowUpRight/></a>
+            <RepoActivity :repo="github"/>
+            <button class="focus-demo" @click="openDesk"><PhArrowsOutSimple/> 放大体验</button>
+            <a v-for="(url,label) in project.links" v-show="label!=='github'" :key="label" :href="url" target="_blank" rel="noopener" class="launch">{{label==='github'?'GitHub':'项目资料'}} <PhArrowUpRight/></a>
             <RouterLink v-if="project.slug==='uav'" class="launch" to="/?section=publications&paper=3">相关论文 <PhArrowUpRight/></RouterLink>
           </div>
           <div class="lab-frame" :style="{'--glow':glows[project.slug]}">
@@ -132,9 +156,34 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
         </article>
       </template>
     </div>
+    <dialog ref="workspace" class="floating-demo" aria-label="独立体验窗口" :style="{translate:offset[0]+'px '+offset[1]+'px'}" @click.self="workspace.close()">
+      <div class="handle" @pointerdown="press" @pointermove="move" @pointerup="drag=null" @lostpointercapture="drag=null">
+       <span>{{project?.title||current.name}}　·　互动示例</span>
+       <button @click="workspace.close()" aria-label="关闭体验窗口">关闭 ×</button>
+      </div>
+      <div class="lab-frame" :style="{'--glow':glows[project?.slug]||'#abdcff'}">
+        <div class="lab-demo">
+          <SoftwareDemo v-if="!project" :key="current.path" :app="key(current)"/>
+          <HandDemo v-else-if="project.slug==='qt'"/>
+          <VisionDemo v-else :key="project.slug" :app="project.slug" @preview-image="(src,title)=>$emit('preview-image',src,title)"/>
+        </div>
+      </div>
+    </dialog>
   </main>
 </template>
 <style scoped>
+.focus-demo{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--border);border-radius:24px;padding:10px 16px;margin:7px 10px 7px 0;font-size:14px}
+.focus-demo:hover{color:var(--accent);border-color:var(--accent)}
+.floating-demo{width:min(720px,93vw);min-width:min(320px,93vw);min-height:250px;max-height:88dvh;max-width:94vw;padding:0 12px 12px;border:1px solid #ffffff40;background:#0b1023;border-radius:21px;color:white;resize:both;box-shadow:0 24px 100px #02061677}
+.floating-demo::backdrop{background:#030510ad;backdrop-filter:blur(13px)}
+.handle{position:sticky;top:0;background:#0b1023;display:flex;align-items:center;justify-content:space-between;z-index:5;padding:4px 9px;font-size:14px;cursor:move;user-select:none}
+.handle button{border:0;background:transparent;min-height:44px}
+.floating-demo .lab-frame{max-width:860px;margin:auto}
+@media(pointer:coarse){.floating-demo{resize:none}}
+@media(prefers-reduced-motion:no-preference){
+ .studio-lab .entry .lab-frame{animation:floatin .72s cubic-bezier(.15,.69,.2,1)}
+ @keyframes floatin{from{opacity:.4;transform:perspective(1000px) rotateY(-14deg) translateY(24px)}}
+}
 .studio-lab { overflow:clip; min-height:calc(100dvh - 72px); padding-bottom:50px; background:radial-gradient(ellipse 60% 40% at 62% 0%,var(--halo),transparent); }
 header { position:relative; isolation:isolate; color:#fff; padding:clamp(19px,2.6vw,41px) 0; }
 header:before { content:''; position:absolute; inset:0 -100vw; z-index:-2; background:#060614; }
