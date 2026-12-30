@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site } from './content/site'
-import { PhList, PhMoonStars, PhSun } from '@phosphor-icons/vue'
+import { PhList, PhMoonStars, PhSun, PhSunHorizon } from '@phosphor-icons/vue'
 import PortfolioStory from './components/PortfolioStory.vue'
 import FlightCursor from './components/FlightCursor.vue'
 import Finder from './components/Finder.vue'
@@ -19,32 +19,41 @@ const isHomePage = computed(() => route.path === '/')
 const contentId = computed(() => route.meta.contentId || (isHomePage.value ? 'main-content' : isNovelPage.value ? 'novel-main' : route.path === '/my-projects' ? 'my-projects-main' : 'hscode-main'))
 const menuOpen = ref(false)
 // Shareable scene URLs override the saved preference only for this visit.
-const scenes = { day: 'light', night: 'dark' }
+const scenes = { day: 'light', dusk: 'dusk', night: 'dark' }
+const cycle = {
+  light: ['dusk','傍晚',PhSunHorizon],
+  dusk: ['dark','夜晚',PhMoonStars],
+  dark: ['light','白昼',PhSun],
+}
 const cursorFX=ref(), finder=ref(), home=ref(), story=ref()
 const clock=ref(new Date())
 let timer
 const hour=computed(()=>(clock.value.getUTCHours()+8)%24)
-const period=computed(()=>hour.value<6||hour.value>=19?'深夜':hour.value<9?'清晨':hour.value<17?'白昼':'黄昏')
+const period=computed(()=>hour.value<6||hour.value>=19?'深夜':hour.value<9?'清晨':hour.value<17?'白昼':'傍晚')
 const automatic=ref(true)
-function timed(){return hour.value>=6&&hour.value<17?'light':'dark'}
+function timed(){
+  const h=hour.value
+  if(h<6||h>=19)return 'dark'
+  return h<17?'light':'dusk'
+}
 function initialTheme() {
   try {
     const chosen = localStorage.getItem('kaiplay.appearance')
-    if (chosen === 'light' || chosen === 'dark') {automatic.value=false;return chosen}
+    if (Object.values(scenes).includes(chosen)) {automatic.value=false;return chosen}
   } catch { /* The switch also works when storage is disabled. */ }
   return timed()
 }
 const theme = ref(initialTheme())
 const pastCover = ref(false)
 watch(() => route.query.scene, scene => {
-  if (scene === 'day' || scene === 'night') { automatic.value=false;theme.value = scenes[scene] }
+  if (typeof scene==='string' && Object.hasOwn(scenes,scene)) { automatic.value=false;theme.value = scenes[scene] }
 }, { immediate: true })
 async function chooseTheme(value) {
   automatic.value=false
   theme.value = value
   try { localStorage.setItem('kaiplay.appearance', value) } catch { /* private browsing */ }
   if (route.query.scene) {
-    await router.replace({ query: { ...route.query, scene: value === 'dark' ? 'night' : 'day' }, hash: route.hash })
+    await router.replace({ query: { ...route.query, scene: Object.keys(scenes).find(id=>scenes[id]===value) }, hash: route.hash })
   }
 }
 const activeSection = ref('')
@@ -93,7 +102,7 @@ async function navigate(id) {
 async function jump(id) {
   if(id==='cursor')return cursorFX.value.toggle()
   if(id.startsWith('/'))return router.push(id)
-  if(['day','night','auto','immersive'].includes(id)){
+  if([...Object.keys(scenes),'auto','immersive'].includes(id)){
     if(id==='auto'){
       try{localStorage.removeItem('kaiplay.appearance')}catch{}
       const query={...route.query};delete query.scene
@@ -177,7 +186,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="portfolio" :data-theme="theme">
+  <div class="portfolio" :data-theme="theme==='dusk'?'dark':theme" :data-appearance="theme">
   <FlightCursor ref="cursorFX"/>
   <Finder ref="finder" @go="jump"/>
   <a class="skip-link" :href="'#' + contentId" @click.prevent="skipContent">跳到正文</a>
@@ -190,9 +199,9 @@ onUnmounted(() => {
       </nav>
       <div class="header-tools">
         <button class="theme-toggle locate" @click="finder.open()" aria-label="全站搜索" title="搜索与快捷操作 (Ctrl K)"><PhMagnifyingGlass :size="20"/></button>
-        <button class="theme-toggle" @click="chooseTheme(theme === 'dark' ? 'light' : 'dark')"
-          :aria-label="theme === 'dark' ? '切换浅色外观' : '切换深色外观'">
-          <component :is="theme === 'dark' ? PhSun : PhMoonStars" :size="20" />
+        <button class="theme-toggle" @click="chooseTheme(cycle[theme][0])"
+          :aria-label="'切换到'+cycle[theme][1]">
+          <component :is="cycle[theme][2]" :size="20" />
         </button>
         <button class="menu-toggle" :aria-expanded="menuOpen" aria-controls="mobile-menu" @click="openMenu">
           导航 <PhList :size="20" />
@@ -216,7 +225,7 @@ onUnmounted(() => {
   </router-view>
 
   <main v-else id="main-content" tabindex="-1">
-    <HomeScene ref="home" :clock="clock" :period="automatic?period:''" @search="finder.open()" @jump="jump" :night="theme === 'dark'" :person="site.person" :nav="nav" :menu-open="menuOpen"
+    <HomeScene ref="home" :clock="clock" :period="automatic?period:''" @search="finder.open()" @jump="jump" :night="theme === 'dark'" :dusk="theme==='dusk'" :person="site.person" :nav="nav" :menu-open="menuOpen"
       @navigate="navigate" @open-menu="openMenu" @appearance="chooseTheme" />
 
     <PortfolioStory ref="story" @navigate="navigate" @preview-image="openImage" />
@@ -228,6 +237,11 @@ onUnmounted(() => {
 </template>
 
 <style>
+.portfolio[data-theme=dark][data-appearance=dusk]{
+  --bg:#141320;--bg-card:#211e31;--text:#fff7ed;--text-secondary:#e2d8de;--muted:#bcb0bc;
+  --border:#423747;--accent:#ffaf7b;--accent-soft:#372635;--halo:#e251423a;--stage:#191728
+}
+body:has(.portfolio[data-appearance=dusk]){background:#141320}
 html:has(dialog[open],.immersed){overflow:hidden}
 @media(min-width:881px) and (max-width:1130px){.portfolio .topbar__inner{gap:8px;width:96%}.portfolio .nav button{padding-inline:6px;font-size:12px}.portfolio .header-tools{gap:1px}.portfolio .nav{gap:2px}}
 @media(max-width:390px){.portfolio .header-tools{gap:4px}.portfolio .theme-toggle{width:36px;height:36px}.portfolio .topbar__inner{gap:4px}}

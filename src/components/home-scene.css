@@ -328,7 +328,7 @@
 .exit-view.idle:not(:hover,:focus-visible){opacity:0}
 .cover :deep(.art){transition:filter .9s,transform .95s}
 .cover[data-period=清晨] :deep(.art){filter:sepia(.22) saturate(1.15)}
-.cover[data-period=黄昏] :deep(.art){filter:sepia(.45) saturate(1.8) brightness(1.18)}
+
 .cover.secret :deep(.art){filter:hue-rotate(115deg) saturate(1.65)}
 .cover.secret:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,#61ffc614 3px 4px);pointer-events:none}
 @media(max-width:1170px){.cover .book-nav{gap:1.7vw}.book .quick{gap:.8em}}
@@ -336,3 +336,81 @@
 @media(max-width:600px),(max-aspect-ratio:1/1){.cover .quick a{display:none}.quick{gap:9px}.cover .local-clock{font-size:11px;top:calc(1.35% + 41px)}.book .local-clock{display:none}}
 @media(max-height:570px){.cover .local-clock{display:none}}
 @media(max-width:350px){.cover .quick{gap:3px}.cover .glass-tool{width:29px}}
+
+/* Optics Valley at sunset */
+.cover.dusk{color:#fff9ef;background:#0a0d22;height:clamp(540px,100svh,83vw);--apricot:#ffb37b}
+.dusk .cover-head,.dusk .cover-footer,.dusk .local-clock{text-shadow:0 2px 8px #04071f}
+.dusk .book-nav{font:570 clamp(14px,1.07vw,21px)/1.2 var(--font);gap:2.4vw}
+.dusk .book-nav button:hover,.dusk .quick button:hover{color:#ffc68e}
+.dusk .open-nav{display:inline-flex}
+.dusk .quick{font-size:.9em}
+.evening-copy{position:absolute;top:49%;translate:0 -50%;left:6.7%;text-shadow:0 2px 22px #040717;animation:settle .8s ease-out}
+.place{color:#ffc894;font-weight:600;display:flex;align-items:center;gap:.68em;letter-spacing:.1em;font-size:clamp(12px,1vw,21px)}
+.place svg{font-size:1.25em}
+.place i{width:2.4em;height:1px;background:currentColor}
+.dusk h1{margin: .27em 0 .28em;font-weight:750;letter-spacing:.03em;line-height:1.16;font-size:clamp(64px,7.2vw,155px)}
+.dusk h1 span{display:block;font-size:.32em;letter-spacing:.24em;text-transform:uppercase;font-weight:540;margin:.38em 0 0 .1em}
+.evening-copy p{color:#fff2e6;font-size:clamp(15px,1.26vw,28px);letter-spacing:.055em;line-height:1.65}
+.evening-links{display:flex;gap:1em;margin-top:2.15em;font-size:clamp(14px,1.12vw,24px)}
+.evening-links button,.dusk .lights{gap:1em;background:#14122199;backdrop-filter:blur(10px);border:1px solid #fff6;border-radius:44px;font-weight:580;padding:.85em 1.48em;text-shadow:none}
+.evening-links button:first-child{background:linear-gradient(112deg,#ffcf91,#ff926c);border-color:transparent;color:#271729;box-shadow:0 6px 40px #ff744729}
+.evening-links button:hover,.dusk .lights:hover{transform:translateY(-3px);border-color:#ffd0a4}
+.evening-links svg{font-size:1.2em}
+.dusk .switch [aria-pressed=true]{color:#231322;background:#ffb17c}
+.dusk .lights{font-size:clamp(13px,1.05vw,20px);gap:.7em}
+.lights svg:first-child{color:#8adaff;filter:drop-shadow(0 0 5px currentColor)}
+.lights.tone-1 svg:first-child{color:#ff99da}
+.lights.tone-2 svg:first-child{color:#ffd778}
+@media(max-width:1180px){
+ .book .chapters::before,.book .chapters::after{display:none}
+ .book .chapters{gap:3vw}
+}
+@media(max-width:970px),(max-aspect-ratio:1/1){
+ .dusk .book-nav{display:none}
+ .dusk .quick{font-size:14px}
+}
+@media(max-aspect-ratio:92/100){
+ .cover.dusk{height:max(560px,100svh)}
+ .dusk .local-clock{display:none}
+ .evening-copy{left:0;width:100%;text-align:center;top:24%}
+ .evening-copy .place,.evening-links{justify-content:center}
+ .dusk h1{display:flex;align-items:baseline;justify-content:center;gap:.25em;font-size:clamp(40px,min(12.7vw,6.65svh),80px);margin-block:.35em}
+ .dusk h1 span{margin:0;letter-spacing:.05em;font-size:.4em;text-transform:none}
+ .evening-copy p{font-size:clamp(13px,3.5vw,21px);letter-spacing:.04em}
+ .evening-links{margin-top:1.45em}
+ .evening-links button{padding:.7em 1.25em}
+}
+@media(max-width:760px){
+ .cover .switch button{padding:0 .68em}
+ .cover .switch button:not([aria-pressed=true]) svg{display:none}
+ .dusk .lights,.studio .contact-link{font-size:13px;min-height:40px;padding:.6em 1em;min-width:0}
+ .dusk .experience-link,.studio .experience-link{left:57%}
+ .dusk .lights svg:last-child{display:none}
+ .book .chapters{gap:.75vw;font-size:15px}
+ .book .turn{display:none}
+ .book .chapters{position:static;translate:none}
+}
+@media(max-width:525px){
+ .cover .experience-link{left:50%;bottom:calc(100% + 10px);flex-direction:row-reverse;text-shadow:0 2px 8px #080912;font-size:13px}
+ .experience-link svg{height:18px;width:18px}
+ .cover .switch button{padding-inline:.56em}
+ .cover .switch{font-size:13px}
+ .book .chapters button{padding:0;min-width:38px}
+ .dusk .lights{padding:.6em .8em;font-size:12px}
+}
+@media(max-width:360px){
+ .cover .switch button svg{display:none}
+ .book .chapters{font-size:14px;gap:0}
+ .dusk .lights{gap:.45em}
+ .studio .contact-link{padding:.55em .65em}
+}
+@media(orientation:landscape) and (max-height:570px){
+ .cover.dusk{height:max(365px,100svh)}
+ .dusk .evening-copy{top:49%}
+ .dusk h1{font-size:10svh;margin-block:.2em}
+ .evening-links{margin-top:.9em}
+ .evening-links button{padding:.58em 1.1em;min-height:38px}
+ .evening-copy p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.evening-copy{animation:none}}
+@media(max-width:360px) and (max-height:660px){.dusk .evening-copy{top:27%}.dusk .place{font-size:10px}.dusk .evening-links{margin-top:1em}}

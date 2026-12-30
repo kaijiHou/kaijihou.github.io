@@ -16,8 +16,8 @@ function icon(body,x,y,fallback){
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+body+'</svg>'
   return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'") '+x+' '+y+', '+fallback
 }
-function wing(dark,active){
-  const fold=dark?'#68e0ff':'#cb4524', paper=dark?'#ffdf94':'#fff9df'
+function wing(dark,active,dusk=false){
+  const fold=dusk?'#ff715e':dark?'#68e0ff':'#cb4524', paper=dusk?'#ffdf95':dark?'#ffdf94':'#fff9df'
   const edge=dark?'#15152c':'#48251e'
   return icon(`<g stroke-linejoin="round">
     <path d="M2 2L26 13L15 15L10 26Z" stroke="#fff" stroke-width="3.2"/>
@@ -71,7 +71,8 @@ function track(e){
 }
 function draw(now){
   const {x,y}=previous,night=root.dataset.theme==='dark'
-  const gold=night?'#ffe1a1':'#c54921',blue=night?'#92edff':'#423b47'
+  const dusk=root.dataset.appearance==='dusk'
+  const gold=dusk?'#ffc180':night?'#ffe1a1':'#c54921',blue=dusk?'#ff726a':night?'#92edff':'#423b47'
   const c=canvas.value
   c.hidden=false
   c.style.transform='translate3d('+(x-radius)+'px,'+(y-radius)+'px,0)'
@@ -131,6 +132,8 @@ onMounted(()=>{
     root.style.setProperty('--wing-'+suffix,wing(dark,false))
     root.style.setProperty('--link-'+suffix,wing(dark,true))
   }
+  root.style.setProperty('--wing-dusk',wing(true,false,true))
+  root.style.setProperty('--link-dusk',wing(true,true,true))
   root.style.setProperty('--wing-heart',heart)
   root.style.setProperty('--wing-drag',drag)
   sync()
@@ -150,6 +153,7 @@ onBeforeUnmount(()=>{
 .wing-trail{pointer-events:none;position:fixed;left:0;top:0;width:280px;height:280px;z-index:10000}
 .flight-on[data-theme=light]{--wing:var(--wing-day);--wing-link:var(--link-day)}
 .flight-on[data-theme=dark]{--wing:var(--wing-night);--wing-link:var(--link-night)}
+.flight-on[data-appearance=dusk]{--wing:var(--wing-dusk);--wing-link:var(--link-dusk)}
 .flight-on{cursor:var(--wing)}
 .flight-on :where(p,pre,code,blockquote,article li,h1,h2,h3,h4,[contenteditable=true]){cursor:text}
 .flight-on :where(a[href],button:enabled,summary),.flight-on :is(a[href],button:enabled,summary) :is(p,h3,h4){cursor:var(--wing-link)}

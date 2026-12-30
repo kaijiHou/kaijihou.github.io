@@ -1,14 +1,15 @@
 <script setup>
 import { computed, ref, onBeforeUnmount, onMounted, nextTick } from 'vue'
-import { PhArrowLeft, PhArrowRight, PhArrowUpRight, PhCaretDown, PhList, PhMoonStars, PhRadioButton, PhSun } from '@phosphor-icons/vue'
+import { PhSunHorizon, PhMapPin, PhArrowLeft, PhArrowRight, PhArrowUpRight, PhCaretDown, PhList, PhMoonStars, PhRadioButton, PhSun } from '@phosphor-icons/vue'
 import { PhMagnifyingGlass, PhCornersOut, PhX, PhClock } from '@phosphor-icons/vue'
 import RoomObjects from './RoomObjects.vue'
 import KaiBrand from './KaiBrand.vue'
 import RainSound from './RainSound.vue'
+import DuskScene from './DuskScene.vue'
 import SceneArt from './SceneArt.vue'
 
 const props = defineProps({
-  clock:Date,period:String,night: Boolean, person: { type: Object, required: true },
+  clock:Date,period:String,dusk:Boolean,night: Boolean, person: { type: Object, required: true },
   nav: { type: Array, required: true }, menuOpen: Boolean,
 })
 const emit = defineEmits(['navigate', 'open-menu', 'appearance','search','jump'])
@@ -53,12 +54,16 @@ function reset() {
   emit('navigate', 'top')
 }
 const art = ref(null)
+const lights=['冰蓝','绯樱','流金']
+const light=ref(0)
+function relight(){light.value=(light.value+1)%lights.length}
 </script>
 
 <template>
-  <section id="top" ref="cover" class="cover" :class="[night?'studio':'book',{immersed,secret}]" :data-period="period" @pointerdown="wake" @mousemove="wake" aria-labelledby="hero-title"
+  <section id="top" ref="cover" class="cover" :class="[dusk?'dusk':night?'studio':'book',{immersed,secret}]" :data-period="period" @pointerdown="wake" @mousemove="wake" aria-labelledby="hero-title"
     tabindex="-1" @pointermove="art?.move($event)" @pointerleave="art?.center()">
-    <SceneArt ref="art" :night="night" :chapter="selected" />
+    <DuskScene v-if="dusk" ref="art" :light="light" @relight="relight"/>
+    <SceneArt v-else ref="art" :night="night" :chapter="selected" />
     <button v-if="immersed" class="exit-view" :class="{idle}" aria-label="退出沉浸模式" @click="immerse"><PhX :size="21"/> 退出</button>
     <header class="cover-head" :inert="immersed">
       <KaiBrand @click="reset" />
@@ -77,7 +82,16 @@ const art = ref(null)
     </header>
 
     <RoomObjects v-if="night&&!immersed" :time="time" @go="emit('navigate',$event)"/>
-    <div :key="night" class="intro" :inert="immersed">
+    <div v-if="dusk" :inert="immersed" class="evening-copy">
+      <div class="place"><PhMapPin weight="fill"/> 武汉 · 光谷广场 <i/> OPTICS VALLEY</div>
+      <h1 id="hero-title">{{person.name}}<span lang="en">{{person.nameEn}}</span></h1>
+      <p>研究计算机视觉，开发智能体，也写小说。</p>
+      <div class="evening-links">
+        <button @click="emit('navigate','my-projects')">我的项目 <PhArrowUpRight weight="bold"/></button>
+        <button @click="emit('navigate','publications')">论文研究 <PhArrowUpRight/></button>
+      </div>
+    </div>
+    <div v-else :key="night" class="intro" :inert="immersed">
       <div v-if="!night" class="city">{{ person.location }} <span>/</span> WUHAN</div>
       <h1 id="hero-title">{{ person.name }}<span lang="en">{{ person.nameEn }}</span></h1>
       <p v-if="night" class="role">算法工程师，也写小说。</p>
@@ -99,12 +113,17 @@ const art = ref(null)
 
     <footer class="cover-footer" :inert="immersed">
       <div class="switch" role="group" aria-label="切换首页场景">
-        <button :aria-pressed="!night" title="白昼 · 纸上江城" @click="emit('appearance', 'light')"><PhSun weight="bold" />白昼</button>
+        <button :aria-pressed="!night&&!dusk" title="白昼 · 纸上江城" @click="emit('appearance', 'light')"><PhSun weight="bold" />白昼</button>
+        <button :aria-pressed="dusk" title="傍晚 · 光谷暮色" @click="emit('appearance', 'dusk')"><PhSunHorizon weight="fill"/>傍晚</button>
         <button :aria-pressed="night" title="夜晚 · 临江工作室" @click="emit('appearance', 'dark')"><PhMoonStars weight="fill" />夜晚</button>
       </div>
-      <template v-if="night">
+      <template v-if="night||dusk">
         <button class="experience-link" @click="emit('navigate', 'experience')"><PhCaretDown :size="25" weight="bold" />查看经历</button>
-        <button class="contact-link" @click="emit('navigate', 'contact')">与我联系 <PhArrowUpRight /></button>
+        <button v-if="dusk" class="lights" :class="'tone-'+light" @click="relight" title="点击切换星河灯光" aria-label="切换星河灯光">
+          <svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true"><path v-for="n in 4" :key="n" :d="'M1 '+(11+n)+' Q6 '+(-7+n*2)+' 12 '+(9+n)+' T25 8'" stroke="currentColor" stroke-linecap="round"/></svg>
+          <span aria-live="polite">星河 · {{lights[light]}}</span><PhArrowRight/>
+        </button>
+        <button v-else class="contact-link" @click="emit('navigate', 'contact')">与我联系 <PhArrowUpRight /></button>
       </template>
       <template v-else>
         <nav class="chapters" aria-label="作品分类" @keydown.left.prevent="turn(-1)" @keydown.right.prevent="turn(1)">

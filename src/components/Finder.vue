@@ -7,6 +7,7 @@ const emit=defineEmits(['go'])
 const dialog=ref(), field=ref(), query=ref(''), cursor=ref(0), feedback=ref('')
 const links=[
  ['场景','临江工作室','night','夜晚 鹦鹉 武汉 夜景'],['场景','纸上江城','day','白昼 书'],
+ ['场景','光谷暮色','dusk','傍晚 黄昏 落日 光谷广场 星河 武汉 暮光 sunset'],
  ['场景','沉浸模式','immersive','全屏 江景'],['场景','跟随武汉时间','auto','自动 晨昏'],
  ['操作','切换飞翼光标 / 系统光标','cursor','鼠标 指针 尾迹 特效 关闭 开启'],
  ['探索','技术图谱','graph','技能 技术方向'],['探索','城市足迹','journey','教育 时间轴'],
