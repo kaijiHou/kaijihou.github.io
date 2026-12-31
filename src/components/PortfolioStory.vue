@@ -12,7 +12,8 @@ import orbit from '../assets/scenes/orbit.webp'
 import structure from '../assets/scenes/structure.webp'
 import view from '../assets/scenes/view.webp'
 
-const emit=defineEmits(['navigate','preview-image'])
+import {visits} from '../content/visits'
+const emit=defineEmits(['navigate','preview-image','jump'])
 const roles = ['武汉研发','北京旷视','北京研搜']
 const duties = [
   ['目标检测','终端部署','系统集成','智能体','执行追踪'],
@@ -109,7 +110,7 @@ function swipe(e) {
         <p v-if="employer.summary">{{ employer.summary }}</p>
         <div class="duties" role="group" aria-label="按工作内容筛选">
           <button :aria-pressed="focus===null" @click="focus=null">全部</button>
-          <button v-for="(item,i) in duties[job]" :key="item" :aria-pressed="focus===i" @click="focus=focus===i?null:i">{{item}}</button>
+          <button v-for="(item,i) in duties[job]" :key="item" :aria-pressed="focus===i" @click="focus=focus===i?null:i"><component :is="[PhChartScatter,PhCpu,PhStack,PhGraph,PhCube][i]" class="tech-icon"/>{{item}}</button>
         </div>
         <ul :key="focus" class="entry"><li v-for="(point,i) in employer.bullets" :key="point" v-show="focus===null||focus===i">{{ point }}</li></ul>
         <div class="skills"><span v-for="tool in employer.stack" :key="tool">{{ tool }}</span></div>
@@ -141,6 +142,7 @@ function swipe(e) {
           </div>
         </article>
       </div>
+      <button class="atlas-open evolution" @click="emit('jump','evolution')">研究演进图 <PhArrowUpRight/></button>
       <div class="reel" role="group" aria-label="选择论文">
         <button v-for="(p,i) in site.publications" :key="p.title" :aria-pressed="active===i" @click="selectPaper(i)">
           <img :src="covers[i]?.[0] || air" alt="" loading="lazy">
@@ -211,6 +213,8 @@ function swipe(e) {
         <a v-for="email in [site.person.email, site.person.gmail]" :key="email" :href="'mailto:'+email">{{ email }} <PhArrowUpRight/></a>
       </div>
       <p>{{site.person.location}}　·　<a :href="'tel:'+site.person.phone">{{ site.person.phone }}</a></p>
+      <button @click="emit('jump','ask')">问问 Kai <PhArrowUpRight/></button>
+      <button class="globe-link" @click="emit('jump','world')">访客地球 {{visits ? ' · '+visits.total.toLocaleString()+' 位访客':''}} <PhArrowUpRight/></button>
       <button @click="$emit('navigate','novels')">读一篇故事 <PhArrowUpRight/></button>
     </div>
   </section>
@@ -220,6 +224,10 @@ function swipe(e) {
 <style scoped src="./portfolio-story.css"></style>
 
 <style scoped>
+.tech-icon{margin-right:5px;vertical-align:-.15em}
+@media(prefers-reduced-motion:no-preference){.duties button:is(:hover,[aria-pressed=true]) .tech-icon{animation:trace 1.6s ease-in-out infinite alternate}@keyframes trace{to{transform:translateY(-2px) rotateY(45deg)}}}
+.story .evolution{margin-top:22px;display:inline-flex;align-items:center;gap:7px;min-height:42px}
+#contact .globe-link{margin-inline:1em}
 .story .atlas-open{border:1px solid var(--border);border-radius:40px;padding:0 16px;color:var(--accent);font-size:14px}
 .story .atlas-open:hover{background:var(--accent-soft)}
 .story .profile-tabs{justify-content:space-between;gap:5px}

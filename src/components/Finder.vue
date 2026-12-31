@@ -6,6 +6,11 @@ import { software } from '../content/software'
 const emit=defineEmits(['go'])
 const dialog=ref(), field=ref(), query=ref(''), cursor=ref(0), feedback=ref('')
 const links=[
+ ['探索','问问 Kai','ask','个人问答 分身 AI'],
+ ['探索','研究演进图','evolution','研究脉络 时间线'],
+ ['探索','下载与更新','releases','日志 下载中心 版本'],
+ ['探索','模拟桌面','desk','电脑 屏幕 操作系统 体验'],
+ ['探索','访客地球','world','全球 访问 地区 统计 人数'],
  ['场景','临江工作室','night','夜晚 鹦鹉 武汉 夜景'],['场景','纸上江城','day','白昼 书'],
  ['场景','光谷暮色','dusk','傍晚 黄昏 落日 光谷广场 星河 武汉 暮光 sunset'],
  ['场景','沉浸模式','immersive','全屏 江景'],['场景','跟随武汉时间','auto','自动 晨昏'],
@@ -28,6 +33,7 @@ const questions=[
 ]
 const answer=computed(()=>questions.find(([re])=>re.test(query.value)))
 const results=computed(()=>{
+ if(/^(?:未来武汉|(?:wuhan\s*)?2077)$/i.test(query.value.trim()))return [['隐藏场景','未来武汉 · 2077','future']]
  const tokens=query.value.toLowerCase().trim().split(/\s+/)
  const list=links.filter(item=>tokens.every(t=>item.join(' ').toLowerCase().includes(t)))
  if(answer.value)list.unshift(['公开资料',answer.value[2],answer.value[3]])

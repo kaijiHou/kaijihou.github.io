@@ -414,3 +414,62 @@
 }
 @media(prefers-reduced-motion:reduce){.evening-copy{animation:none}}
 @media(max-width:360px) and (max-height:660px){.dusk .evening-copy{top:27%}.dusk .place{font-size:10px}.dusk .evening-links{margin-top:1em}}
+
+/* Keep the scene controls inside the visible viewport, including widescreen. */
+.cover:not(.immersed){height:100vh;height:100svh}
+.cover .cover-footer{bottom:max(6.3svh,env(safe-area-inset-bottom,0px))}
+.cover .pin{z-index:1}
+.book .pin,.dusk .pin{--stem:clamp(24px,6.6svh,90px)}
+.book .pin-publications{--x:40%;--y:42%}
+.book .pin-my-projects{--x:62%;--y:52%}
+.book .pin-novels{--x:86%;--y:46%}
+.book .pin span,.book .ask-link,.book .experience-link{background:#fffcf6f2;color:#311c22;border:1px solid #fff;box-shadow:0 4px 19px #34152433;text-shadow:none}
+.book .ask-link,.book .experience-link{border-radius:3em;padding:.5em 1em;flex-direction:row;font:600 clamp(13px,1vw,18px)/1.2 var(--font)}
+.book .pin-my-projects span,.book .pin:is(:hover,:focus-visible) span,.book .ask-link:hover{background:#a6241c;color:white;border-color:#ffded0}
+.book .pin:after{border-color:#b92418;filter:drop-shadow(0 0 2px white)}
+.book .pin-target{background:#ae1915;border-radius:50%;box-shadow:0 0 0 5px #fffc}
+.dusk .pin-publications{--x:46%;--y:51%}
+.dusk .pin-my-projects{--x:67%;--y:41%}
+.dusk .pin-novels{--x:87%;--y:49%}
+.dusk .pin-my-projects span{background:#ffb585;border-color:#ffe3a5}
+.future-grid{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(140deg,#143bff33,transparent,#e12ab533);mix-blend-mode:screen}
+.future-grid:before{content:'';position:absolute;inset:56% -50% -50%;transform:perspective(50vh) rotateX(62deg);background:linear-gradient(#4ff7 1px,transparent 1px),linear-gradient(90deg,#4ff7 1px,transparent 1px);background-size:6vw 6vw;animation:flow 4s linear infinite}
+.future-grid i{position:absolute;top:calc(14% + var(--n)*3%);width:13%;height:2px;background:linear-gradient(90deg,transparent,#77ffff);box-shadow:0 0 9px cyan;animation:comet 6s linear infinite;animation-delay:calc(var(--n)*-2.35s)}
+.cover .future-off{position:absolute;top:26%;left:50%;translate:-50%;border:1px solid #83feff;color:#aff;background:#091126dc;border-radius:30px;padding:0 16px;font-size:14px;z-index:2}
+@keyframes flow{to{background-position:0 6vw}}
+@keyframes comet{from{left:-20%}to{left:130%}}
+@media(max-aspect-ratio:1/1){
+ .cover .cover-footer{bottom:max(5.2svh,env(safe-area-inset-bottom))}
+ .cover:not(.studio) .pin{--y:55%;--stem:5.6svh;--x:17%}
+ .cover:not(.studio) .pin-my-projects{--x:50%;--y:58%}
+ .cover:not(.studio) .pin-novels{--x:83%}
+ .cover.dusk .pin{--y:58%}
+ .cover.dusk .pin-my-projects{--y:56%}
+ .cover .future-off{top:33%}
+}
+@media(max-width:740px){.cover .book-nav{display:none}.book .experience-link{bottom:calc(100% + 6px);font-size:12px;min-height:32px}.cover .pin span{padding-inline:.65em;font-size:min(3.4vw,15px)}}
+@media(min-aspect-ratio:21/10){.book .intro{transform-origin:top left;scale:.83}.studio .intro{top:14%}.cover .cover-footer{bottom:4svh}}
+@media(max-height:500px) and (orientation:landscape){.cover .pin span{font-size:13px}.book .experience-link{display:none}.cover .cover-footer{bottom:3%}.cover .pin{--stem:4svh}}
+@media(prefers-reduced-motion:reduce){.future-grid i,.future-grid:before{animation:none}}
+
+.landmarks button{position:absolute;left:35%;top:19%;width:11%;height:25%;border-radius:40%}
+.landmarks button:nth-child(2){left:47%;top:47%;width:31%;height:16%;rotate:-4deg}
+.landmarks button:nth-child(3){left:81%;top:14%;width:14%;height:32%}
+.dusk .landmarks button{left:40%;top:42%;width:13%;height:15%}
+.dusk .landmarks button:nth-child(2){left:59%;top:25%;width:15%;height:22%}
+.dusk .landmarks button:nth-child(3){left:79%;top:34%;width:17%;height:20%}
+.cover .pin.lit span{transform:translateY(-3px);box-shadow:0 0 0 3px #fff9,0 5px 30px #ff9456a6}
+@media(max-aspect-ratio:1/1){
+ .cover .landmarks button{left:3%;top:40%;width:26%;height:17%}
+ .cover .landmarks button:nth-child(2){left:27%;top:53%;width:45%;height:14%}
+ .cover .landmarks button:nth-child(3){left:74%;top:39%;width:24%;height:16%}
+ .dusk .landmarks button:nth-child(2){top:42%;height:13%}
+}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:13/10){
+ .dusk .pin-publications{--x:49%}
+ .dusk .evening-copy p{max-width:34vw}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cover :deep(.valley),.cover :deep(.art){animation:scene-in .76s ease-out}
+ @keyframes scene-in{from{opacity:.4;transform:scale(1.045)}}
+}

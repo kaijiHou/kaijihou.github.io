@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { defineAsyncComponent, computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site } from './content/site'
 import { PhList, PhMoonStars, PhSun, PhSunHorizon } from '@phosphor-icons/vue'
@@ -10,6 +10,9 @@ import { PhMagnifyingGlass } from '@phosphor-icons/vue'
 import HomeScene from './components/HomeScene.vue'
 import KaiBrand from './components/KaiBrand.vue'
 
+import { countVisit } from './content/visits'
+const Toolbox=defineAsyncComponent(()=>import('./components/Toolbox.vue'))
+const utility=ref('')
 const route = useRoute()
 const router = useRouter()
 const isNovelPage = computed(() => route.path === '/novels')
@@ -60,7 +63,7 @@ const activeSection = ref('')
 const showBackTop = ref(false)
 const imageDialog = ref(null)
 const menuDialog = ref(null)
-const selectedImage = ref({ src: '', alt: '' })
+import Lightbox from './components/Lightbox.vue'
 const nav = [
   { id: 'experience', label: '工作经历', en: 'Experience' },
   { id: 'publications', label: '论文研究', en: 'Publications' },
@@ -100,6 +103,13 @@ async function navigate(id) {
   activeSection.value = id
 }
 async function jump(id) {
+  if(['desk','releases','ask','world','evolution'].includes(id)){utility.value=id;return}
+  if(id==='future'){
+    await navigate('top')
+    await chooseTheme('dark')
+    home.value?.future()
+    return
+  }
   if(id==='cursor')return cursorFX.value.toggle()
   if(id.startsWith('/'))return router.push(id)
   if([...Object.keys(scenes),'auto','immersive'].includes(id)){
@@ -127,8 +137,7 @@ function focusSoftwareContent() {
   if (isProjectsPage.value) document.getElementById(contentId.value)?.focus({ preventScroll: true })
 }
 function openImage(src, alt) {
-  selectedImage.value = { src, alt }
-  imageDialog.value.showModal()
+  imageDialog.value.open(src,alt)
 }
 function closeMenu() {
   menuDialog.value?.close()
@@ -168,6 +177,7 @@ watch(() => route.path, async () => {
   onScroll()
 })
 onMounted(() => {
+  countVisit()
   if (isHomePage.value && destinations.includes(route.query.section)) {
     document.getElementById(route.query.section)?.scrollIntoView({behavior:'instant'})
   }
@@ -187,6 +197,7 @@ onUnmounted(() => {
 
 <template>
   <div class="portfolio" :data-theme="theme==='dusk'?'dark':theme" :data-appearance="theme">
+  <Toolbox v-if="utility" :key="utility" :mode="utility" @close="utility=''" @go="jump"/>
   <FlightCursor ref="cursorFX"/>
   <Finder ref="finder" @go="jump"/>
   <a class="skip-link" :href="'#' + contentId" @click.prevent="skipContent">跳到正文</a>
@@ -220,7 +231,7 @@ onUnmounted(() => {
 
   <router-view v-if="!isHomePage" v-slot="{ Component }">
     <Transition :name="isProjectsPage ? (route.path === '/my-projects' ? 'software-back' : 'software-forward') : ''" mode="out-in" @after-enter="focusSoftwareContent">
-      <component :is="Component" :key="route.path" @preview-image="openImage" />
+      <component :is="Component" :key="route.path" @jump="jump" @preview-image="openImage" />
     </Transition>
   </router-view>
 
@@ -228,11 +239,11 @@ onUnmounted(() => {
     <HomeScene ref="home" :clock="clock" :period="automatic?period:''" @search="finder.open()" @jump="jump" :night="theme === 'dark'" :dusk="theme==='dusk'" :person="site.person" :nav="nav" :menu-open="menuOpen"
       @navigate="navigate" @open-menu="openMenu" @appearance="chooseTheme" />
 
-    <PortfolioStory ref="story" @navigate="navigate" @preview-image="openImage" />
+    <PortfolioStory @jump="jump" ref="story" @navigate="navigate" @preview-image="openImage" />
     <button v-if="showBackTop" class="back-to-top" @click="navigate('top')" aria-label="回到顶部">↑</button>
   </main>
 
-  <dialog ref="imageDialog" class="image-dialog" aria-label="图片预览" @click="event => { if (event.target === imageDialog) imageDialog.close() }"><button class="image-dialog-close" @click="imageDialog.close()" aria-label="关闭图片预览" autofocus>关闭 ×</button><img :src="selectedImage.src || undefined" :alt="selectedImage.alt" /><p>{{ selectedImage.alt }}</p></dialog>
+  <Lightbox ref="imageDialog"/>
   </div>
 </template>
 

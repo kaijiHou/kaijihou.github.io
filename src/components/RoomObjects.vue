@@ -27,7 +27,7 @@ function city(i){spot.value=i;landmark.value.showModal()}
 <template>
 <div class="hot">
  <button class="zone drone" aria-label="无人机 · 探索论文" @click="$emit('go','publications')"></button>
- <button class="zone screen" aria-label="电脑 · 打开项目" @click="$emit('go','my-projects')"></button>
+ <button class="zone screen" aria-label="电脑 · 打开模拟桌面" @click="$emit('go','desk')"></button>
  <button class="zone shelf" aria-label="书架 · 小说创作" @click="$emit('go','novels')"></button>
  <button class="zone tower" aria-label="龟山电视塔 · 眺望江城" title="龟山电视塔" @click="city(0)"></button>
  <button class="zone bridge" aria-label="武汉长江大桥 · 眺望江城" title="武汉长江大桥" @click="city(1)"></button>

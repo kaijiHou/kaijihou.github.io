@@ -1,4 +1,5 @@
 <script setup>
+import Planet from './Planet.vue'
 import {ref,computed} from 'vue'
 import { PhX,PhArrowUpRight } from '@phosphor-icons/vue'
 const emit=defineEmits(['job','paper'])
@@ -22,16 +23,7 @@ defineExpose({open})
  <div class="view" :class="{capital:stop[0]==='北京'}">
   <div class="land">
    <button aria-label="关闭足迹" class="x" @click="dialog.close()"><PhX :size="22"/></button><div :key="stop[0]" class="sky"></div>
-   <svg aria-hidden="true" viewBox="0 0 360 270">
-    <g fill="none" stroke="#c7eaff45">
-     <circle cx="180" cy="149" r="115"/><ellipse v-for="n in 6" :key="n" cx="180" cy="149" :rx="n*18" ry="115" transform="rotate(20 180 149)"/>
-     <ellipse v-for="n in 5" :key="'p'+n" cx="180" cy="149" rx="115" :ry="n*20" transform="rotate(20 180 149)"/>
-    </g>
-    <path d="M122 199 Q120 70 220 80" fill="none" stroke="#fff7db" stroke-dasharray="4 4"/>
-    <g fill="#ffe4ab"><circle cx="122" cy="199" r="4"/><circle cx="220" cy="80" r="4"/>
-    <circle :key="stop[0]" cx="0" cy="0" r="5" class="flight"/>
-    <text x="230" y="84">北京</text><text x="134" y="205">武汉</text></g>
-   </svg>
+   <Planet journey :capital="stop[0]==='北京'"/>
    <div class="loc" :key="idx"><small>{{stop[3]}}　/　{{stop[0]}}</small><h2>{{stop[1]}}</h2><p>{{stop[2]}}</p>
     <RouterLink v-if="stop[4].includes('=')" :to="'/my-projects?'+stop[4]" @click="dialog.close()">相关项目 <PhArrowUpRight/></RouterLink>
     <button v-else @click="go">{{stop[4]==='paper'?'查看论文':'查看经历'}}<PhArrowUpRight/></button>
@@ -57,14 +49,14 @@ defineExpose({open})
 .sky{position:absolute;inset:0;z-index:-1;background:linear-gradient(#081a3866,#060d21c9),url('../assets/scenes/bridge.webp') 74% center/cover;animation:arrive .8s}
 .capital .sky{background-image:linear-gradient(#081a3866,#060d21c9),url('../assets/scenes/beijing.webp')}
 @keyframes arrive{from{opacity:.2;transform:scale(1.25)}}
-.land>svg{width:100%;height:260px;font-size:14px}
-.flight{offset-path:path('M122 199 Q120 70 220 80');filter:drop-shadow(0 0 6px #ffbf60);animation:fly 1.4s ease-out reverse both}
-.capital .flight{animation-direction:normal}
-@keyframes fly{from{offset-distance:0}to{offset-distance:100%}}
+.land>canvas{width:min(100%,300px)}
+.history{overflow-y:auto;scroll-snap-type:y proximity;max-height:min(74dvh,510px)}
+.history button{scroll-snap-align:start}
+.history button[aria-pressed=true]{background:linear-gradient(90deg,#ffc97613,transparent);box-shadow:inset 2px 0 #ffdda5}
 .journey .land h2{font-size:25px;margin-top:8px}
 .journey .land :is(a,button,small){color:#ffe2ab}.land p{color:white}
 .history{padding:27px 24px}.history h3{margin-bottom:14px}
 .journey .history button{width:100%;padding:14px 5px;justify-content:space-between;color:#a9b7cf;border-top:1px solid #ffffff22;font-size:13px}
 .history b{font-size:14px;flex:1;text-align:left;padding-left:7px}.history button{font-variant-numeric:tabular-nums}.journey .history button:is(:hover,[aria-pressed=true]){color:#ffdda5}
-@media(max-width:780px){.view{display:block}.view .land{position:sticky;top:0;display:grid;grid-template-columns:35% 1fr;padding:20px 12px;background:#0e1522}.land>svg{height:143px;font-size:25px}.journey .land h2{font-size:18px}.land p{font-size:12px}.history{padding:14px}.history b{font-size:13px}.journey .history button{font-size:12px}.journey .x{top:3px;right:3px;background:#08152c88;border-radius:50%}.loc{padding-top:13px}.loc small{display:block;padding-right:32px;font-size:11px}}
+@media(max-width:780px){.view{display:block}.view .land{position:sticky;top:0;display:grid;grid-template-columns:35% 1fr;padding:20px 12px;background:#0e1522}.land>canvas{width:100%}.history{max-height:44dvh}.journey .land h2{font-size:18px}.land p{font-size:12px}.history{padding:14px}.history b{font-size:13px}.journey .history button{font-size:12px}.journey .x{top:3px;right:3px;background:#08152c88;border-radius:50%}.loc{padding-top:13px}.loc small{display:block;padding-right:32px;font-size:11px}}
 </style>

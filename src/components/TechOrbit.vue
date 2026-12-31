@@ -11,19 +11,20 @@ const topics=[
  ['软件工程','桌面交互 · 远程开发 · 训练监控','EasySSH','app=easyssh']
 ]
 const selected=ref(0),turn=ref(0),current=computed(()=>topics[selected.value])
+const pitch=ref(18)
 const rad=Math.PI/180
 function point(i,r=1){
  const a=(turn.value+i*60-90)*rad
- const z=Math.sin(a)*.35, depth=r/(1-.23*z)
- return {x:50+Math.cos(a)*34*depth,y:50+Math.sin(a)*32*depth,z}
+ const t=pitch.value*rad,z=Math.sin(a)*Math.sin(t), depth=r/(1-.23*z)
+ return {x:50+Math.cos(a)*34*depth,y:50+Math.sin(a)*Math.cos(t)*33*depth,z}
 }
 let drag
 function down(e){
  if(e.target.closest('button'))return
- drag=[e.clientX,turn.value]
+ drag=[e.clientX,turn.value,e.clientY,pitch.value]
  e.currentTarget.setPointerCapture(e.pointerId)
 }
-function move(e){if(drag)turn.value=drag[1]+(e.clientX-drag[0])*.52}
+function move(e){if(drag){turn.value=drag[1]+(e.clientX-drag[0])*.52;pitch.value=Math.max(-48,Math.min(48,drag[3]+(e.clientY-drag[2])*.45))}}
 function rotate(n){turn.value+=60*n;selected.value=(selected.value-n+6)%6}
 </script>
 <template>
@@ -41,7 +42,7 @@ function rotate(n){turn.value+=60*n;selected.value=(selected.value-n+6)%6}
     </g>
    </g>
   </svg>
-  <button class="core" @click="turn=0;selected=0" title="重置图谱" aria-label="重置图谱"><img src="/kai.png" alt="" width="37" height="37"/></button>
+  <button class="core" @click="turn=0;pitch=18;selected=0" title="重置图谱" aria-label="重置图谱"><img src="/kai.png" alt="" width="37" height="37"/></button>
   <button v-for="(item,i) in topics" :key="item[0]" class="node" :style="{left:point(i).x+'%',top:point(i).y+'%',transform:'scale('+(1+.19*point(i).z)+')'}" :aria-pressed="i===selected" @click="selected=i">{{item[0]}}</button>
   <div class="spin"><button aria-label="向左旋转" @click="rotate(-1)"><PhArrowLeft/></button>拖动旋转<button aria-label="向右旋转" @click="rotate(1)"><PhArrowRight/></button></div>
  </div>
@@ -56,7 +57,7 @@ function rotate(n){turn.value+=60*n;selected.value=(selected.value-n+6)%6}
 .atlas .spin button:hover,.atlas .core:hover{background:#306192}
 .atlas .details :is(a,button):hover{text-decoration:underline}
 .atlas{border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#101d38,#080f20 83%);color:white}
-.orbit{position:relative;isolation:isolate;height:clamp(286px,24vw,358px);margin-bottom:21px;cursor:grab;touch-action:pan-y;user-select:none;background:radial-gradient(#97b0e336 .7px,transparent 1px) 0 0/19px 19px}
+.orbit{position:relative;isolation:isolate;height:clamp(286px,24vw,358px);margin-bottom:21px;cursor:grab;touch-action:none;user-select:none;background:radial-gradient(#97b0e336 .7px,transparent 1px) 0 0/19px 19px}
 .orbit>svg{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
 .orbit .node,.orbit .core{position:absolute;translate:-50% -50%;justify-content:center;border:1px solid #9ecfff5c;border-radius:40px;padding:6px 14px;min-height:37px;font-size:14px;color:#def2ff;background:#121f39;white-space:nowrap;box-shadow:0 3px 18px #02071860}
 .orbit .node:is(:hover,[aria-pressed=true]){background:#ffe0a2;color:#242138;box-shadow:0 0 24px #ffd17845}

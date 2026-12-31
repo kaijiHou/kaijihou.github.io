@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, onBeforeUnmount, onMounted, nextTick } from 'vue'
-import { PhSunHorizon, PhMapPin, PhArrowLeft, PhArrowRight, PhArrowUpRight, PhCaretDown, PhList, PhMoonStars, PhRadioButton, PhSun } from '@phosphor-icons/vue'
+import { PhSunHorizon, PhMapPin, PhArrowRight, PhArrowUpRight, PhCaretDown, PhList, PhMoonStars, PhRadioButton, PhSun } from '@phosphor-icons/vue'
 import { PhMagnifyingGlass, PhCornersOut, PhX, PhClock } from '@phosphor-icons/vue'
 import RoomObjects from './RoomObjects.vue'
 import KaiBrand from './KaiBrand.vue'
@@ -14,18 +14,9 @@ const props = defineProps({
 })
 const emit = defineEmits(['navigate', 'open-menu', 'appearance','search','jump'])
 const links = computed(() => props.nav.filter(item => item.id !== 'honors'))
-const chapters = [
-  { title: '研究', id: 'publications', line: '不同视角，同一处风景。', action: '阅读论文' },
-  { title: '软件', id: 'my-projects', line: '把常用的工具做得更顺手。', action: '探索软件' },
-  { title: '小说', id: 'novels', line: '一个问题，一段故事。', action: '读《选择题》' },
-]
-const intro = { line: '我做视觉算法，也写故事。', action: '我的作品', id: 'my-projects' }
-const selected = ref(null)
-const page = computed(() => chapters[selected.value] || intro)
-const marker = computed(() => selected.value ?? -1)
-function turn(delta) {
-  selected.value = (marker.value + delta + chapters.length) % chapters.length
-}
+const chapters = ['publications','my-projects','novels'].map(id=>props.nav.find(n=>n.id===id))
+const selected=ref(null)
+const page={line:'我做视觉算法，也写故事。',action:'关于我',id:'about'}
 const immersed=ref(false), cover=ref(),secret=ref(false), idle=ref(false)
 let recent=[],quiet
 const time=computed(()=>props.clock.toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))
@@ -44,12 +35,12 @@ function wake(){
 function keys(e){
   if(e.key==='Escape' && immersed.value)immerse()
 }
-defineExpose({immerse})
+defineExpose({immerse,future:()=>{secret.value=true}})
 onMounted(()=>window.addEventListener('keydown',keys))
 onBeforeUnmount(()=>{clearTimeout(quiet);window.removeEventListener('keydown',keys)})
 function reset() {
   const now=performance.now();recent=recent.filter(t=>now-t<1700);recent.push(now)
-  if(recent.length===3){secret.value=!secret.value;recent=[]}
+  if(recent.length===3){if(secret.value)secret.value=false;else emit('jump','future');recent=[];return}
   selected.value = null
   emit('navigate', 'top')
 }
@@ -64,6 +55,8 @@ function relight(){light.value=(light.value+1)%lights.length}
     tabindex="-1" @pointermove="art?.move($event)" @pointerleave="art?.center()">
     <DuskScene v-if="dusk" ref="art" :light="light" @relight="relight"/>
     <SceneArt v-else ref="art" :night="night" :chapter="selected" />
+    <div v-if="secret&&night" class="future-grid" aria-hidden="true"><i v-for="n in 14" :key="n" :style="{'--n':n}"/></div>
+    <button v-if="secret&&night&&!immersed" class="future-off" @click="secret=false">武汉 2077　×</button>
     <button v-if="immersed" class="exit-view" :class="{idle}" aria-label="退出沉浸模式" @click="immerse"><PhX :size="21"/> 退出</button>
     <header class="cover-head" :inert="immersed">
       <KaiBrand @click="reset" />
@@ -81,14 +74,14 @@ function relight(){light.value=(light.value+1)%lights.length}
       </div>
     </header>
 
-    <RoomObjects v-if="night&&!immersed" :time="time" @go="emit('navigate',$event)"/>
+    <RoomObjects v-if="night&&!immersed" :time="time" @go="emit('jump',$event)"/>
     <div v-if="dusk" :inert="immersed" class="evening-copy">
       <div class="place"><PhMapPin weight="fill"/> 武汉 · 光谷广场 <i/> OPTICS VALLEY</div>
       <h1 id="hero-title">{{person.name}}<span lang="en">{{person.nameEn}}</span></h1>
       <p>研究计算机视觉，开发智能体，也写小说。</p>
       <div class="evening-links">
-        <button @click="emit('navigate','my-projects')">我的项目 <PhArrowUpRight weight="bold"/></button>
-        <button @click="emit('navigate','publications')">论文研究 <PhArrowUpRight/></button>
+        <button @click="emit('navigate','about')">关于我 <PhArrowUpRight weight="bold"/></button>
+        <button @click="emit('navigate','contact')">与我联系 <PhArrowUpRight/></button>
       </div>
     </div>
     <div v-else :key="night" class="intro" :inert="immersed">
@@ -104,36 +97,30 @@ function relight(){light.value=(light.value+1)%lights.length}
       </div>
     </div>
 
-    <nav v-if="night" :inert="immersed" class="pins" aria-label="工作室入口">
-      <button v-for="link in chapters" :key="link.id" class="pin" :class="'pin-' + link.id" @click="emit('navigate', link.id)">
-        <span>{{ nav.find(item => item.id === link.id).label }} <PhArrowUpRight /></span>
+    <div v-if="!night&&!immersed" class="landmarks">
+      <button v-for="(link,i) in chapters" :key="link.id" :title="link.label" :aria-label="(dusk?['西侧楼群','光谷中轴','东侧楼群']:['龟山电视塔','长江大桥','黄鹤楼'])[i]+' · '+link.label" @click="emit('navigate',link.id)" @pointerenter="selected=i" @pointerleave="selected=null"/>
+    </div>
+    <nav :inert="immersed" class="pins" aria-label="场景入口">
+      <button v-for="link in chapters" :key="link.id" class="pin" :class="['pin-' + link.id,{lit:!night&&selected===chapters.indexOf(link)}]" @pointerenter="selected=chapters.indexOf(link)" @pointerleave="selected=null" @focus="selected=chapters.indexOf(link)" @blur="selected=null" @click="emit('navigate', link.id)">
+        <span>{{ link.label }} <PhArrowUpRight /></span>
         <PhRadioButton class="pin-target" weight="bold" :size="24" />
       </button>
     </nav>
 
     <footer class="cover-footer" :inert="immersed">
       <div class="switch" role="group" aria-label="切换首页场景">
-        <button :aria-pressed="!night&&!dusk" title="白昼 · 纸上江城" @click="emit('appearance', 'light')"><PhSun weight="bold" />白昼</button>
-        <button :aria-pressed="dusk" title="傍晚 · 光谷暮色" @click="emit('appearance', 'dusk')"><PhSunHorizon weight="fill"/>傍晚</button>
-        <button :aria-pressed="night" title="夜晚 · 临江工作室" @click="emit('appearance', 'dark')"><PhMoonStars weight="fill" />夜晚</button>
+        <button :aria-pressed="!night&&!dusk" title="白昼 · 纸上江城" @click="secret=false;emit('appearance', 'light')"><PhSun weight="bold" />白昼</button>
+        <button :aria-pressed="dusk" title="傍晚 · 光谷暮色" @click="secret=false;emit('appearance', 'dusk')"><PhSunHorizon weight="fill"/>傍晚</button>
+        <button :aria-pressed="night" title="夜晚 · 临江工作室" @click="secret=false;emit('appearance', 'dark')"><PhMoonStars weight="fill" />夜晚</button>
       </div>
-      <template v-if="night||dusk">
+      <template v-if="!immersed">
         <button class="experience-link" @click="emit('navigate', 'experience')"><PhCaretDown :size="25" weight="bold" />查看经历</button>
         <button v-if="dusk" class="lights" :class="'tone-'+light" @click="relight" title="点击切换星河灯光" aria-label="切换星河灯光">
           <svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true"><path v-for="n in 4" :key="n" :d="'M1 '+(11+n)+' Q6 '+(-7+n*2)+' 12 '+(9+n)+' T25 8'" stroke="currentColor" stroke-linecap="round"/></svg>
           <span aria-live="polite">星河 · {{lights[light]}}</span><PhArrowRight/>
         </button>
-        <button v-else class="contact-link" @click="emit('navigate', 'contact')">与我联系 <PhArrowUpRight /></button>
-      </template>
-      <template v-else>
-        <nav class="chapters" aria-label="作品分类" @keydown.left.prevent="turn(-1)" @keydown.right.prevent="turn(1)">
-          <button v-for="(item, i) in chapters" :key="item.id" :aria-pressed="selected === i" :class="{ marked: marker === i }"
-            @click="selected === i ? emit('navigate', item.id) : selected = i">{{ item.title }}</button>
-        </nav>
-        <div class="turn">
-          <button aria-label="上一类作品" @click="turn(-1)"><PhArrowLeft /></button>
-          <button aria-label="下一类作品" @click="turn(1)"><PhArrowRight /></button>
-        </div>
+        <button v-else-if="night" class="contact-link" @click="emit('navigate', 'contact')">与我联系 <PhArrowUpRight /></button>
+        <button v-else class="ask-link" @click="emit('jump','ask')">问问 Kai <PhArrowUpRight/></button>
       </template>
     </footer>
     <button class="local-clock" v-if="!immersed" @click="emit('jump','auto')" :title="period?'跟随武汉时间':'恢复自动切换'" aria-label="跟随武汉时间"><PhClock/> 武汉 {{time}} {{period}}</button>

@@ -19,7 +19,7 @@ import HandDemo from '../components/demos/HandDemo.vue'
 import '../components/demos/demo.css'
 import { software } from '../content/software'
 
-defineEmits(['preview-image'])
+defineEmits(['preview-image','jump'])
 const route = useRoute()
 const icons = [PhTerminalWindow, PhPawPrint, PhPlugsConnected, PhQrCode]
 const key = item => item.path.split('/').at(-1)
@@ -84,6 +84,7 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
         </div>
         <RouterLink to="/"><PhArrowLeft/>返回主页</RouterLink>
         <h1>我的项目</h1>
+        <button class="versions" @click="$emit('jump','releases')">下载与更新 ↗</button>
         <div class="switch">
           <RouterLink :to="{query:{app:key(current)}}" :class="{active:!project}" replace>软件工具 <small>0{{software.length}}</small></RouterLink>
           <RouterLink :to="{query:{work:catalog[0].slug,app:key(current)}}" :class="{active:project}" replace>工程项目 <small>0{{catalog.length}}</small></RouterLink>
@@ -123,10 +124,16 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
           <div v-else class="lab-demo entry"><SoftwareDemo :app="key(current)"/></div>
         </div>
       </article>
+      <section class="tour" aria-label="软件界面速览">
+        <button v-for="app in software" :key="app.path" @click="$emit('preview-image',app.image,app.name)">
+          <img loading="lazy" :src="app.image" :alt="app.name+' 界面'">
+          <span>{{app.name}} <PhArrowsOutSimple/></span>
+        </button>
+      </section>
       </template>
       <template v-else>
         <nav class="projects" aria-label="选择工程项目">
-          <RouterLink v-for="item in catalog" :key="item.slug" :to="{query:{...route.query,work:item.slug}}" replace :class="{chosen:item===project}">{{item.title}}</RouterLink>
+          <RouterLink v-for="item in catalog" :key="item.slug" :to="{query:{...route.query,work:item.slug}}" replace :aria-current="item===project?'page':null" :class="{chosen:item===project}">{{item.title}}</RouterLink>
         </nav>
         <article :key="project.slug" class="entry engineering">
           <div>
@@ -187,7 +194,13 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
 .studio-lab { overflow:clip; min-height:calc(100dvh - 72px); padding-bottom:50px; background:radial-gradient(ellipse 60% 40% at 62% 0%,var(--halo),transparent); }
 header { position:relative; isolation:isolate; color:#fff; padding:clamp(19px,2.6vw,41px) 0; }
 header:before { content:''; position:absolute; inset:0 -100vw; z-index:-2; background:#060614; }
-.banner { position:absolute; z-index:-1; inset:0 auto 0 66%; translate:-50% 0; aspect-ratio:828/462; background:var(--pic) center/cover no-repeat; mask-image:linear-gradient(90deg,transparent,#000 21% 84%,transparent); animation:light .6s ease-out; }
+.tour{display:grid;grid-auto-flow:column;grid-auto-columns:max(24%,238px);gap:1.33%;overflow:auto;scroll-snap-type:x mandatory;padding:0 0 18px}
+.tour button{scroll-snap-align:start;background:var(--bg-card);color:var(--text);border-radius:14px;border:1px solid var(--border);overflow:hidden;text-align:left;padding:0}
+.tour img{width:100%;aspect-ratio:1.7;object-fit:cover;object-position:top;transition:transform .35s}
+.tour button:hover img{transform:scale(1.04)}
+.tour button span{display:flex;justify-content:space-between;padding:12px 14px;font-size:14px}
+.versions{display:block;border:0;background:none;color:#ffdeaf;padding:0;font-size:15px;min-height:44px;margin-bottom:10px;font-weight:600}
+.banner { pointer-events:none;position:absolute; z-index:-1; inset:0 auto 0 66%; translate:-50% 0; aspect-ratio:828/462; background:var(--pic) center/cover no-repeat; mask-image:linear-gradient(90deg,transparent,#000 21% 84%,transparent); animation:light .6s ease-out; }
 @keyframes light { from { opacity:.32; transform:translateX(18px) } }
 .yqdet:after { content:''; position:absolute; left:25%; top:0; bottom:0; width:2px; background:linear-gradient(transparent,#a5f4ff 20% 80%,transparent); box-shadow:0 0 14px #39acff; }
 .yqdet:after { animation:scan 4s ease-in-out infinite alternate; }
@@ -213,9 +226,10 @@ header a,article a,button span, nav a { display:inline-flex; gap:10px; align-ite
 header a { font-size:13px; color:#e1daff; }
 h1 { font-size:clamp(35px,4.2vw,66px); line-height:1.25; margin:12px 0 13px; }
 header p { font-size:12px; letter-spacing:.23em; color:#ecc496; }
-nav { display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--border); }
+nav { position:relative;z-index:3;display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--border); }
 nav a { justify-content:center; padding:17px 6px; font-weight:600; font-size:clamp(15px,1.3vw,21px); color:var(--muted); border-bottom:3px solid transparent; }
-nav a:hover, nav .chosen { color:var(--accent); border-color:currentColor; }
+nav a:hover { color:var(--accent);background:color-mix(in srgb,currentColor 6%,transparent) }
+nav .chosen { color:var(--accent); border-color:currentColor; }
 article { --glow:#b4b3ff; display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.22fr); gap:6%; align-items:center; padding:clamp(26px,3vw,52px) 0; }
 article[data-tone=coral] { --glow:#f0947e; }
 article[data-tone=mint] { --glow:#52c8b8; }

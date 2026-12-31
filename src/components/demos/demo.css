@@ -1,5 +1,5 @@
-.lab-frame { position:relative; min-width:0; --lit:var(--glow,#b8afff); container-type:inline-size; }
-.lab-frame:before { position:absolute; z-index:-1; content:''; inset:-16% -13%; background:radial-gradient(ellipse,color-mix(in srgb,var(--lit) 34%,transparent),transparent 69%); }
+.lab-frame { isolation:isolate; position:relative; min-width:0; --lit:var(--glow,#b8afff); container-type:inline-size; }
+.lab-frame:before { pointer-events:none; position:absolute; z-index:-1; content:''; inset:-16% -13%; background:radial-gradient(ellipse,color-mix(in srgb,var(--lit) 34%,transparent),transparent 69%); }
 .lab-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:10px; }
 .lab-top b { display:flex; align-items:center; gap:9px; font-weight:600; font-size:14px; }
 .lab-top b:before { content:''; width:8px; height:8px; border-radius:50%; background:var(--lit); box-shadow:0 0 14px var(--lit); }
