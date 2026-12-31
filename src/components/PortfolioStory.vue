@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { PhArrowUpRight, PhArrowLeft, PhArrowRight, PhArrowsOutSimple, PhArrowUp, PhGraph, PhCube, PhStack, PhChartScatter, PhCpu, PhMapPin, PhBookOpen } from '@phosphor-icons/vue'
+import { PhGlobeHemisphereEast, PhChatsCircle, PhTreeStructure, PhArrowUpRight, PhArrowLeft, PhArrowRight, PhArrowsOutSimple, PhArrowUp, PhGraph, PhCube, PhStack, PhChartScatter, PhCpu, PhMapPin, PhBookOpen } from '@phosphor-icons/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site } from '../content/site'
 import { software } from '../content/software'
@@ -121,6 +121,7 @@ function swipe(e) {
   <section id="publications" class="theater" tabindex="-1" aria-labelledby="publications-title" @keydown.left.prevent="!abstractDialog.open && next(-1)" @keydown.right.prevent="!abstractDialog.open && next(1)">
     <div class="page-width">
       <div class="story-head"><div><small>02　/　SELECTED RESEARCH</small><h2 id="publications-title">研究与论文</h2></div>
+        <button class="atlas-open evolution" @click="emit('jump','evolution')"><PhTreeStructure weight="duotone"/>研究演进图 <PhArrowUpRight/></button>
         <div class="arrows"><span>{{ num(active) }}　/　{{ num(site.publications.length-1) }}</span>
           <button aria-label="上一篇论文" @click="next(-1)"><PhArrowLeft/></button>
           <button aria-label="下一篇论文" @click="next(1)"><PhArrowRight/></button>
@@ -136,13 +137,12 @@ function swipe(e) {
           <strong>{{ paper.highlight }}</strong>
           <div class="actions">
             <button class="solid" @click="openAbstract"><PhBookOpen/>阅读摘要</button>
-            <button @click="$emit('preview-image',paper.image,paper.title)"><PhArrowsOutSimple/>方法原图</button>
+            <button class="paper-image" @click="emit('jump','originals')"><PhArrowsOutSimple/>论文原图</button>
             <a v-if="paper.links.paper" :href="paper.links.paper" target="_blank" rel="noopener">论文 <PhArrowUpRight/></a>
             <a v-if="paper.links.code" :href="paper.links.code" target="_blank" rel="noopener">代码 ↗</a>
           </div>
         </article>
       </div>
-      <button class="atlas-open evolution" @click="emit('jump','evolution')">研究演进图 <PhArrowUpRight/></button>
       <div class="reel" role="group" aria-label="选择论文">
         <button v-for="(p,i) in site.publications" :key="p.title" :aria-pressed="active===i" @click="selectPaper(i)">
           <img :src="covers[i]?.[0] || air" alt="" loading="lazy">
@@ -213,9 +213,11 @@ function swipe(e) {
         <a v-for="email in [site.person.email, site.person.gmail]" :key="email" :href="'mailto:'+email">{{ email }} <PhArrowUpRight/></a>
       </div>
       <p>{{site.person.location}}　·　<a :href="'tel:'+site.person.phone">{{ site.person.phone }}</a></p>
-      <button @click="emit('jump','ask')">问问 Kai <PhArrowUpRight/></button>
-      <button class="globe-link" @click="emit('jump','world')">访客地球 {{visits ? ' · '+visits.total.toLocaleString()+' 位访客':''}} <PhArrowUpRight/></button>
+      <div class="contact-actions">
+      <button @click="emit('jump','ask')"><PhChatsCircle weight="duotone"/> 问问 Kai <PhArrowUpRight/></button>
+      <button class="globe-link" @click="emit('jump','world')"><PhGlobeHemisphereEast weight="duotone"/> 访客地球 {{visits ? ' · '+visits.total.toLocaleString()+' 位访客':''}} <PhArrowUpRight/></button>
       <button @click="$emit('navigate','novels')">读一篇故事 <PhArrowUpRight/></button>
+      </div>
     </div>
   </section>
   <footer class="page-width"><span>© {{new Date().getFullYear()}}　{{site.person.name}}　/　Kaiji Hou</span><button @click="$emit('navigate','top')">回到顶部 <PhArrowUp/></button></footer>
@@ -226,10 +228,24 @@ function swipe(e) {
 <style scoped>
 .tech-icon{margin-right:5px;vertical-align:-.15em}
 @media(prefers-reduced-motion:no-preference){.duties button:is(:hover,[aria-pressed=true]) .tech-icon{animation:trace 1.6s ease-in-out infinite alternate}@keyframes trace{to{transform:translateY(-2px) rotateY(45deg)}}}
-.story .evolution{margin-top:22px;display:inline-flex;align-items:center;gap:7px;min-height:42px}
-#contact .globe-link{margin-inline:1em}
 .story .atlas-open{border:1px solid var(--border);border-radius:40px;padding:0 16px;color:var(--accent);font-size:14px}
 .story .atlas-open:hover{background:var(--accent-soft)}
+.story .theater .story-head{align-items:center;flex-wrap:wrap}
+.story .theater .evolution{margin-left:auto;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:var(--bg-card);font-weight:650}
+.story .evolution svg:first-child,.story .contact-actions button svg:first-child{font-size:21px}
+.story .evolution:hover{background:var(--accent-soft);transform:translateY(-2px)}
+.story .actions .paper-image{border:1px solid #ffdf9fa1;border-radius:40px;padding-inline:15px;color:#ffe0a2;background:#ffdba510}
+.contact-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px}
+.story .contact-actions button{padding:0 17px;border-radius:40px;border:1px solid #ffffff60;background:#080f219c;backdrop-filter:blur(12px)}
+.story .contact-actions button:first-child{background:#ffdfaa;color:#211421}
+.story #contact .contact-actions button:hover{color:#110f1c;background:white}
+@media(max-width:780px){
+ .story .theater .evolution{order:3;margin:0}
+ .story .theater .story-head{gap:10px}
+ .story .contact-actions button{font-size:13px;gap:5px;padding-inline:10px}
+ .story .contact-actions{gap:7px}
+}
+@media(max-width:560px){.story .theater .arrows{margin-left:auto}.story .theater .evolution{flex-basis:100%;justify-content:center}}
 .story .profile-tabs{justify-content:space-between;gap:5px}
 @media(max-width:400px){.story .profile-tabs button{font-size:13px}}
 .reading{display:flex;gap:5px;flex-wrap:wrap}

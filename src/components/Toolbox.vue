@@ -1,10 +1,12 @@
 <script setup>
 import {ref,onMounted,defineAsyncComponent} from 'vue'
-import { PhX,PhArrowUpRight, PhTerminalWindow, PhPawPrint, PhPlugsConnected, PhQrCode } from '@phosphor-icons/vue'
+import { PhX,PhCaretLeft,PhArrowUpRight, PhTerminalWindow, PhPawPrint, PhPlugsConnected, PhQrCode } from '@phosphor-icons/vue'
 import {software} from '../content/software'
 import {site} from '../content/site'
 import {visits,failed,countVisit} from '../content/visits'
 import {centers} from '../content/land'
+import ExplorePanel from './ExplorePanel.vue'
+import TechOrbit from './TechOrbit.vue'
 import Planet from './Planet.vue'
 import './demos/demo.css'
 const SoftwareDemo=defineAsyncComponent(()=>import('./demos/SoftwareDemo.vue'))
@@ -12,18 +14,22 @@ const Ask=defineAsyncComponent(()=>import('./Ask.vue'))
 const Releases=defineAsyncComponent(()=>import('./Releases.vue'))
 const props=defineProps({mode:String})
 const emit=defineEmits(['go','close'])
-const titles={desk:'临江工作室',ask:'问问 Kai',world:'访客地球',evolution:'研究演进图',releases:'下载与更新'}
+const titles={all:'探索 KaiPlay',graph:'三维技术图谱',desk:'模拟桌面',ask:'问问 Kai',world:'访客地球',evolution:'研究演进图',releases:'下载与更新'}
 const panel=ref(),planet=ref(),app=ref(-1),mini=ref(false),big=ref(false)
 const names=new Intl.DisplayNames(['zh-CN'],{type:'region'})
 const icons=[PhTerminalWindow, PhPawPrint, PhPlugsConnected, PhQrCode]
 const topics=['航向鲁棒定位','多尺度特征对齐','结构感知增强','多视角航拍生成']
-function go(id){panel.value.close();emit('close');emit('go',id)}
+function go(id){emit('go',id)}
 onMounted(()=>{panel.value.showModal();if(props.mode==='world')countVisit()})
 </script>
 <template>
 <dialog ref="panel" :aria-label="titles[mode]" :class="['toolbox',mode]" @cancel="emit('close')" @click.self="emit('close')">
  <div class="body">
-  <header><h2>{{titles[mode]}}</h2><button aria-label="关闭窗口" @click="emit('close')"><PhX :size="22"/></button></header>
+  <header>
+   <button v-if="mode!=='all'" class="return" @click="go('all')" aria-label="返回探索"><PhCaretLeft weight="bold"/>探索</button>
+   <h2>{{titles[mode]}}</h2><button aria-label="关闭窗口" @click="emit('close')"><PhX :size="22"/></button></header>
+  <ExplorePanel v-if="mode==='all'" @go="go"/>
+  <TechOrbit v-if="mode==='graph'" @paper="go('paper:'+$event)"/>
   <Ask v-if="mode==='ask'" @go="go"/>
   <Releases v-if="mode==='releases'" @go="go"/>
   <div v-if="mode==='desk'" class="desktop">
@@ -91,4 +97,15 @@ header button,.title button{min-width:40px}
 .tree button:hover{border-color:#ffd29d}
 .tree small{display:block;margin-bottom:5px;color:#99b6d8}
 @media(max-width:630px){.world-view{display:block;padding:0 22px 22px}.world-view canvas{width:min(68vw,32dvh)}.win{inset:14px 4px 58px}.icons{grid-template-columns:repeat(2,96px);width:220px}.bar,.tree button{font-size:12px}.tree{padding-inline:12px}.tree h3{font-size:14px}.toolbox header{padding:6px 14px}}
+.all header button:focus-visible{outline:2px solid #ffe6b0;outline-offset:2px}
+.toolbox .return{display:flex;align-items:center;gap:4px;color:#ffd9a5;font-size:14px}
+.toolbox:not(.all) header h2{font-size:clamp(15px,4vw,19px);margin-right:12px}
+.toolbox.all header{border:none;background:transparent;padding:16px 24px 0}
+.all header h2{font-size:clamp(21px,3vw,27px);letter-spacing:-.02em}
+.all header button{background:#ffffff0e;border:1px solid #ffffff21;border-radius:50%}
+@media(max-width:680px){.toolbox.all header{padding:10px 12px 0}}
+@media(prefers-reduced-motion:no-preference){
+ .toolbox[open]{animation:enter .25s ease-out}
+ @keyframes enter{from{opacity:0;transform:translateY(10px) scale(.98)}}
+}
 </style>

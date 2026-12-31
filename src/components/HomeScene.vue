@@ -3,6 +3,7 @@ import { computed, ref, onBeforeUnmount, onMounted, nextTick } from 'vue'
 import { PhSunHorizon, PhMapPin, PhArrowRight, PhArrowUpRight, PhCaretDown, PhList, PhMoonStars, PhRadioButton, PhSun } from '@phosphor-icons/vue'
 import { PhMagnifyingGlass, PhCornersOut, PhX, PhClock } from '@phosphor-icons/vue'
 import RoomObjects from './RoomObjects.vue'
+import ExploreButton from './ExploreButton.vue'
 import KaiBrand from './KaiBrand.vue'
 import RainSound from './RainSound.vue'
 import DuskScene from './DuskScene.vue'
@@ -64,6 +65,7 @@ function relight(){light.value=(light.value+1)%lights.length}
         <button v-for="item in links" :key="item.id" @click="emit('navigate', item.id)">{{ item.label }}</button>
       </nav>
       <div class="quick">
+        <ExploreButton @click="emit('jump','all')"/>
         <button class="glass-tool" @click="emit('search')" title="全站搜索 · Ctrl K" aria-label="搜索与快捷操作"><PhMagnifyingGlass :size="23" weight="bold"/></button>
         <button class="glass-tool immersive" @click="immerse" aria-label="沉浸模式" title="沉浸模式"><PhCornersOut :size="23" weight="bold"/></button>
         <RainSound v-if="night" />

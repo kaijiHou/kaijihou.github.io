@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { PhArrowUpRight, PhArrowLeft, PhTerminalWindow, PhPawPrint, PhPlugsConnected, PhQrCode, PhArrowsOutSimple } from '@phosphor-icons/vue'
+import { PhDownloadSimple, PhArrowUpRight, PhArrowLeft, PhTerminalWindow, PhPawPrint, PhPlugsConnected, PhQrCode, PhArrowsOutSimple } from '@phosphor-icons/vue'
 import { site } from '../content/site'
 import agent from '../assets/scenes/agent.webp'
 import pocket from '../assets/scenes/pocket.webp'
@@ -84,7 +84,7 @@ onUnmounted(() => { document.title = '侯开纪 — 个人主页 | Kaiji Hou' })
         </div>
         <RouterLink to="/"><PhArrowLeft/>返回主页</RouterLink>
         <h1>我的项目</h1>
-        <button class="versions" @click="$emit('jump','releases')">下载与更新 ↗</button>
+        <button class="versions" @click="$emit('jump','releases')"><PhDownloadSimple weight="bold"/>下载与更新 <PhArrowUpRight/></button>
         <div class="switch">
           <RouterLink :to="{query:{app:key(current)}}" :class="{active:!project}" replace>软件工具 <small>0{{software.length}}</small></RouterLink>
           <RouterLink :to="{query:{work:catalog[0].slug,app:key(current)}}" :class="{active:project}" replace>工程项目 <small>0{{catalog.length}}</small></RouterLink>
@@ -199,7 +199,8 @@ header:before { content:''; position:absolute; inset:0 -100vw; z-index:-2; backg
 .tour img{width:100%;aspect-ratio:1.7;object-fit:cover;object-position:top;transition:transform .35s}
 .tour button:hover img{transform:scale(1.04)}
 .tour button span{display:flex;justify-content:space-between;padding:12px 14px;font-size:14px}
-.versions{display:block;border:0;background:none;color:#ffdeaf;padding:0;font-size:15px;min-height:44px;margin-bottom:10px;font-weight:600}
+.versions{display:flex;align-items:center;gap:9px;border:1px solid #ffdbad70;background:#261c26d1;color:#ffe5b5;padding:0 16px;border-radius:28px;font-size:15px;min-height:44px;margin-bottom:18px;font-weight:600}
+.versions svg{font-size:18px}.versions:hover{background:#ffe5b5;color:#191521}
 .banner { pointer-events:none;position:absolute; z-index:-1; inset:0 auto 0 66%; translate:-50% 0; aspect-ratio:828/462; background:var(--pic) center/cover no-repeat; mask-image:linear-gradient(90deg,transparent,#000 21% 84%,transparent); animation:light .6s ease-out; }
 @keyframes light { from { opacity:.32; transform:translateX(18px) } }
 .yqdet:after { content:''; position:absolute; left:25%; top:0; bottom:0; width:2px; background:linear-gradient(transparent,#a5f4ff 20% 80%,transparent); box-shadow:0 0 14px #39acff; }

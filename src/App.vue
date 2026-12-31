@@ -8,13 +8,44 @@ import FlightCursor from './components/FlightCursor.vue'
 import Finder from './components/Finder.vue'
 import { PhMagnifyingGlass } from '@phosphor-icons/vue'
 import HomeScene from './components/HomeScene.vue'
+import ExploreButton from './components/ExploreButton.vue'
 import KaiBrand from './components/KaiBrand.vue'
 
 import { countVisit } from './content/visits'
 const Toolbox=defineAsyncComponent(()=>import('./components/Toolbox.vue'))
-const utility=ref('')
+const tools=['all','desk','releases','ask','world','evolution','graph','originals']
 const route = useRoute()
 const router = useRouter()
+const utility=computed(()=>tools.includes(route.query.explore)?route.query.explore:'')
+function openTool(id){
+  const query={...route.query,explore:id}
+  // One history entry per visit to Explore, regardless of how many tools are tried.
+  if(utility.value)return router.replace({query})
+  return router.push({query,state:{exploreParent:route.fullPath}})
+}
+async function closeTool(){
+  const query={...route.query}
+  delete query.explore
+  const parent=router.resolve({query}).fullPath
+  if(history.state?.exploreParent===parent && history.state.back===parent){
+    return new Promise(resolve=>{
+      const stop=router.afterEach(()=>{stop();resolve()})
+      router.back()
+    })
+  }
+  // Direct links have no in-site parent to go back to.
+  await router.replace({query})
+}
+let opener
+watch(utility,(next,old)=>{
+  if(!old&&next)opener=document.activeElement
+  if(old&&!next)nextTick(()=>opener?.focus({preventScroll:true}))
+})
+async function leaveTool(id){
+  if(tools.includes(id))return openTool(id)
+  await closeTool()
+  return jump(id)
+}
 const isNovelPage = computed(() => route.path === '/novels')
 const isProjectsPage = computed(() => route.path.startsWith('/my-projects'))
 const destinations = ['experience', 'publications', 'honors', 'about', 'contact']
@@ -103,7 +134,7 @@ async function navigate(id) {
   activeSection.value = id
 }
 async function jump(id) {
-  if(['desk','releases','ask','world','evolution'].includes(id)){utility.value=id;return}
+  if(tools.includes(id))return openTool(id)
   if(id==='future'){
     await navigate('top')
     await chooseTheme('dark')
@@ -122,8 +153,8 @@ async function jump(id) {
     if(id==='immersive')home.value?.immerse()
   }else if(id.startsWith('paper:')){
     await navigate('publications');story.value?.selectPaper(Number(id.slice(6)))
-  }else if(['graph','journey'].includes(id)){
-    await navigate(id==='graph'?'about':'experience');story.value?.explore(id)
+  }else if(id==='journey'){
+    await navigate('experience');story.value?.explore(id)
   }else await navigate(id)
 }
 function shortcuts(e){
@@ -197,7 +228,8 @@ onUnmounted(() => {
 
 <template>
   <div class="portfolio" :data-theme="theme==='dusk'?'dark':theme" :data-appearance="theme">
-  <Toolbox v-if="utility" :key="utility" :mode="utility" @close="utility=''" @go="jump"/>
+  <Lightbox v-if="utility==='originals'" gallery @close="closeTool" @back="openTool('all')"/>
+  <Toolbox v-else-if="utility" :key="utility" :mode="utility" @close="closeTool" @go="leaveTool"/>
   <FlightCursor ref="cursorFX"/>
   <Finder ref="finder" @go="jump"/>
   <a class="skip-link" :href="'#' + contentId" @click.prevent="skipContent">跳到正文</a>
@@ -209,12 +241,13 @@ onUnmounted(() => {
         <button class="nav-contact" @click="navigate('contact')">联系我</button>
       </nav>
       <div class="header-tools">
+        <ExploreButton @click="openTool('all')"/>
         <button class="theme-toggle locate" @click="finder.open()" aria-label="全站搜索" title="搜索与快捷操作 (Ctrl K)"><PhMagnifyingGlass :size="20"/></button>
         <button class="theme-toggle" @click="chooseTheme(cycle[theme][0])"
           :aria-label="'切换到'+cycle[theme][1]">
           <component :is="cycle[theme][2]" :size="20" />
         </button>
-        <button class="menu-toggle" :aria-expanded="menuOpen" aria-controls="mobile-menu" @click="openMenu">
+        <button class="menu-toggle" aria-label="导航" :aria-expanded="menuOpen" aria-controls="mobile-menu" @click="openMenu">
           导航 <PhList :size="20" />
         </button>
       </div>
@@ -265,5 +298,22 @@ html:has(dialog[open],.immersed){overflow:hidden}
 @media (prefers-reduced-motion: reduce) {
   .software-forward-enter-active, .software-back-enter-active, .software-forward-leave-active, .software-back-leave-active { transition: none; }
   .software-forward-enter-from, .software-forward-leave-to, .software-back-enter-from, .software-back-leave-to { transform: none; opacity: 1; }
+}
+@media(min-width:881px) and (max-width:1190px){
+ .portfolio .topbar__inner{width:96%;gap:8px}
+ .portfolio .nav{gap:0}
+ .portfolio .nav button{padding-inline:6px;font-size:12px}
+ .portfolio .header-tools{gap:3px}
+}
+@media(max-width:465px){
+ .portfolio .header-tools{gap:5px}
+ .portfolio .topbar__inner{width:94%;gap:4px}
+ .portfolio .topbar .kai-brand{font-size:15px}
+ .portfolio .header-tools .theme-toggle{width:34px;height:36px}
+ .portfolio .menu-toggle{font-size:0;gap:0;justify-content:center;width:32px}
+}
+@media(max-width:360px){
+ .portfolio .topbar .kai-brand{font-size:0}
+ .portfolio .topbar .kai-brand img{width:29px;height:29px}
 }
 </style>

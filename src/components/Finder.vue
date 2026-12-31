@@ -6,6 +6,8 @@ import { software } from '../content/software'
 const emit=defineEmits(['go'])
 const dialog=ref(), field=ref(), query=ref(''), cursor=ref(0), feedback=ref('')
 const links=[
+ ['探索','探索 KaiPlay','all','全部功能 功能入口'],
+ ['探索','论文原图','originals','图表 放大 缩放 配图 方法原图'],
  ['探索','问问 Kai','ask','个人问答 分身 AI'],
  ['探索','研究演进图','evolution','研究脉络 时间线'],
  ['探索','下载与更新','releases','日志 下载中心 版本'],

@@ -473,3 +473,19 @@
  .cover :deep(.valley),.cover :deep(.art){animation:scene-in .76s ease-out}
  @keyframes scene-in{from{opacity:.4;transform:scale(1.045)}}
 }
+
+/* Reserve a visible slot for Explore even with the sound control present. */
+@media(max-width:1320px){.cover .quick{gap:1em}.cover .book-nav{gap:2vw}}
+@media(max-width:1120px){.cover .quick{gap:11px}.cover .quick a{display:none}.cover .book-nav{gap:1.7vw}}
+@media(max-width:550px){
+ .cover .quick{gap:6px}
+ .cover-head{gap:4px;inset-inline:4%}
+ .cover .kai-brand{font-size:15px}
+ .cover .glass-tool,.cover .open-nav{width:32px;min-width:32px}
+ .cover .quick .rain{min-width:34px}
+}
+@media(max-width:380px){
+ .cover .quick{gap:4px}
+ .cover .kai-brand{font-size:0}
+ .cover .kai-brand :deep(img){width:29px;height:29px}
+}
