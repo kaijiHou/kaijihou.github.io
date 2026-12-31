@@ -105,7 +105,7 @@ const nav = [
 ]
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-async function navigate(id) {
+async function navigate(id, duty) {
   closeMenu()
   if (id === 'my-projects') {
     await router.push('/my-projects')
@@ -122,6 +122,8 @@ async function navigate(id) {
   if (id === 'top') delete query.section
   else query.section = id
   if (id !== 'publications') { delete query.paper; delete query.place }
+  if(id==='experience' && duty)query.duty=duty
+  else delete query.duty
   delete query.app
   delete query.work
   if (returning) await router.push({ path:'/', query })
@@ -139,6 +141,11 @@ async function jump(id) {
     await navigate('top')
     await chooseTheme('dark')
     home.value?.future()
+    return
+  }
+  if(id.startsWith('duty:')){
+    await navigate('experience',id.slice(5))
+    if(id==='duty:')story.value?.showCurrentJob()
     return
   }
   if(id==='cursor')return cursorFX.value.toggle()

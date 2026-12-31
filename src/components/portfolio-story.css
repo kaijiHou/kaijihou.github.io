@@ -172,3 +172,35 @@
  .story .duties button { padding:6px 10px; font-size:12px; }
  .awards li { flex-direction:column;gap:1px; }
 }
+
+.job:has(.job-summary) { container-type:inline-size; }
+.job-summary + .duties { display:grid; grid-template-columns:repeat(3,1fr); scroll-margin-top:100px; }
+.story .job-summary + .duties button { justify-content:center; padding-inline:3px; gap:5px; }
+@container (min-width:540px) {
+ .job-summary + .duties { grid-template-columns:.66fr 1fr 1fr 1fr .88fr 1fr; }
+}
+@container (max-width:300px) {
+ .job-summary + .duties { grid-template-columns:repeat(2,1fr); }
+}
+.job-summary { color:var(--text-secondary); line-height:1.8; }
+.work-areas { margin-top:16px; }
+.story .area-row {
+  display:grid; grid-template-columns:24px minmax(0,1fr) 22px; width:100%;
+  align-items:start; gap:10px; text-align:left; padding:13px 0;
+  border-top:1px solid var(--border); color:var(--text-secondary); line-height:1.7; font-size:14px;
+}
+.area-row strong { display:block; margin-bottom:3px; font-size:16px; color:var(--text); }
+.area-row small { padding-top:4px; }
+.area-row svg { margin-top:4px; color:var(--accent); transition:transform .22s; }
+.area-row:is(:hover,:focus-visible) strong { color:var(--accent); }
+.area-row:is(:hover,:focus-visible) svg { transform:translateX(3px); }
+.work-areas h4 { margin:22px 0 16px; font-size:clamp(18px,1.5vw,22px); line-height:1.45; }
+.work-areas dl { margin:0; }
+.work-areas dl div { padding:13px 0; border-top:1px solid var(--border); }
+.work-areas dt { display:flex; align-items:center; gap:10px; font-weight:650; }
+.work-areas dd { margin:4px 0 0 30px; color:var(--text-secondary); font-size:15px; line-height:1.8; }
+.story .all-areas { color:var(--accent); font-size:14px; font-weight:600; }
+@media(max-width:760px){
+ .story .area-row{grid-template-columns:18px minmax(0,1fr) 18px;gap:8px}
+ .work-areas dd{font-size:14px;margin-left:26px}
+}

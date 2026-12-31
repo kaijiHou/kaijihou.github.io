@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick, watch } from 'vue'
 import { PhGlobeHemisphereEast, PhChatsCircle, PhTreeStructure, PhArrowUpRight, PhArrowLeft, PhArrowRight, PhArrowsOutSimple, PhArrowUp, PhGraph, PhCube, PhStack, PhChartScatter, PhCpu, PhMapPin, PhBookOpen } from '@phosphor-icons/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site } from '../content/site'
@@ -16,7 +16,7 @@ import {visits} from '../content/visits'
 const emit=defineEmits(['navigate','preview-image','jump'])
 const roles = ['武汉研发','北京旷视','北京研搜']
 const duties = [
-  ['目标检测','终端部署','系统集成','智能体','执行追踪'],
+  site.experience[0].areas.map(area=>area.label),
   ['训练编排','自动标注','任务监控','语料治理','文档生成'],
   ['领域问答','语料构建','模型适配','检索增强'],
 ]
@@ -35,6 +35,34 @@ const covers = [
 ]
 const route = useRoute()
 const router = useRouter()
+const dutyBar=ref(null)
+const selectedArea=computed(()=>employer.value.areas?.[focus.value])
+function setFocus(index, fromRow=false){
+  focus.value=index
+  if(employer.value.areas){
+    const query={...route.query,section:'experience',duty:selectedArea.value?.id}
+    delete query.paper
+    delete query.place
+    router.replace({query})
+  }
+  if(fromRow)nextTick(()=>{
+    const bar=dutyBar.value
+    if(bar?.getBoundingClientRect().top<92)bar.scrollIntoView({block:'start',behavior:'instant'})
+    bar?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+  })
+}
+function chooseJob(i){
+  job.value=i
+  focus.value=null
+  if(route.query.duty)router.replace({query:{...route.query,duty:undefined}})
+}
+watch(()=>route.query.duty,id=>{
+  const i=site.experience[0].areas.findIndex(a=>a.id===id)
+  if(i>=0&&route.query.section==='experience'){
+    job.value=0
+    focus.value=i
+  }else if(job.value===0)focus.value=null
+},{immediate:true})
 const initial = Number(route.query.paper) - 1
 const active = ref(site.publications[initial] ? initial : 0)
 function selectPaper(index) {
@@ -74,7 +102,7 @@ async function cite(){
 function explore(id){if(id==='graph')profile.value=3;else journey.value.open(job.value)}
 async function jumpPaper(i){await router.replace({query:{...route.query,section:'publications',paper:i+1}});active.value=i;emit('navigate','publications')}
 function jumpJob(i){job.value=i;focus.value=null;emit('navigate','experience')}
-defineExpose({explore,selectPaper})
+defineExpose({explore,selectPaper,showCurrentJob:()=>chooseJob(0)})
 const specialtyIcons = [PhGraph, PhCube, PhStack, PhChartScatter, PhCpu]
 const abstractDialog = ref(null)
 const num = n => String(n + 1).padStart(2, '0')
@@ -98,7 +126,7 @@ function swipe(e) {
     <Journey ref="journey" @job="jumpJob" @paper="jumpPaper"/>
     <div class="career">
       <div class="stops" :class="{beijing:job>0}" role="group" aria-label="工作时间线">
-        <button v-for="(role,i) in site.experience" :key="role.company" :aria-pressed="job===i" @click="job=i;focus=null">
+        <button v-for="(role,i) in site.experience" :key="role.company" :aria-pressed="job===i" @click="chooseJob(i)">
           <small>{{ role.period.split('（')[0] }}</small><strong>{{ roles[i] || role.company }} <PhArrowUpRight /></strong>
           <span>{{ role.title }}</span>
         </button>
@@ -107,12 +135,31 @@ function swipe(e) {
         <div class="meta">{{ employer.period }} <span v-if="employer.current"> · 在职</span></div>
         <h3>{{ employer.company }}</h3>
         <b>{{ employer.title }} {{ employer.team }}</b>
-        <p v-if="employer.summary">{{ employer.summary }}</p>
-        <div class="duties" role="group" aria-label="按工作内容筛选">
-          <button :aria-pressed="focus===null" @click="focus=null">全部</button>
-          <button v-for="(item,i) in duties[job]" :key="item" :aria-pressed="focus===i" @click="focus=focus===i?null:i"><component :is="[PhChartScatter,PhCpu,PhStack,PhGraph,PhCube][i]" class="tech-icon"/>{{item}}</button>
+        <p v-if="employer.summary" class="job-summary">{{ employer.summary }}</p>
+        <div ref="dutyBar" class="duties" role="group" aria-label="按工作内容筛选">
+          <button :aria-pressed="focus===null" @click="setFocus(null)">全部</button>
+          <button v-for="(item,i) in duties[job]" :key="item" :aria-pressed="focus===i" @click="setFocus(focus===i?null:i)"><component :is="[PhChartScatter,PhCpu,PhStack,PhGraph,PhCube][i]" class="tech-icon"/>{{item}}</button>
         </div>
-        <ul :key="focus" class="entry"><li v-for="(point,i) in employer.bullets" :key="point" v-show="focus===null||focus===i">{{ point }}</li></ul>
+        <div v-if="employer.areas" :key="focus" class="work-areas entry">
+          <template v-if="selectedArea">
+            <h4>{{selectedArea.title}}</h4>
+            <dl>
+              <div v-for="([task,description],i) in selectedArea.work" :key="task">
+                <dt><small>{{num(i)}}</small>{{task}}</dt>
+                <dd>{{description}}</dd>
+              </div>
+            </dl>
+            <button class="all-areas" @click="setFocus(null,true)"><PhArrowLeft/>全部工作内容</button>
+          </template>
+          <template v-else>
+            <button v-for="(area,i) in employer.areas" :key="area.id" class="area-row" @click="setFocus(i,true)">
+              <small>{{num(i)}}</small>
+              <span><strong>{{area.label}}</strong>{{area.overview}}</span>
+              <PhArrowRight aria-hidden="true"/>
+            </button>
+          </template>
+        </div>
+        <ul v-else :key="focus" class="entry"><li v-for="(point,i) in employer.bullets" :key="point" v-show="focus===null||focus===i">{{ point }}</li></ul>
         <div class="skills"><span v-for="tool in employer.stack" :key="tool">{{ tool }}</span></div>
       </article>
     </div>

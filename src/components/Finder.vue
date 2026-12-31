@@ -19,12 +19,14 @@ const links=[
  ['操作','切换飞翼光标 / 系统光标','cursor','鼠标 指针 尾迹 特效 关闭 开启'],
  ['探索','技术图谱','graph','技能 技术方向'],['探索','城市足迹','journey','教育 时间轴'],
  ...['工作经历','研究与论文','荣誉与认可','关于我','联系我'].map((label,i)=>['导航',label,['experience','publications','honors','about','contact'][i]]),
+ ...site.experience[0].areas.map(a=>['武汉研发',a.label+' · '+a.title,'duty:'+a.id,[a.overview,...a.work.map(([task])=>task)].join(' ')]),
  ...site.publications.map((p,i)=>['论文',p.title,'paper:'+i,[p.venue,...p.tags,['无人机 航向 定位','多尺度 定位','结构 定位','多视角 生成 扩散'][i]].join(' ')]),
  ...software.map(s=>['软件',s.name,s.path,s.category+' '+s.features.join(' ')]),
  ...site.projects.map((p,i)=>['工程',p.name,'/my-projects?work='+['yqdet','uav','cpp','qt','srgan'][i],p.stack.join(' ')]),
  ['操作','复制 Gmail 地址','copy','邮箱 联系邮件'],['导航','返回首页','top']
 ]
 const questions=[
+ [/武汉研发|在武汉做|AI\s*应用与系统研发/i,'武汉研发',site.experience[0].summary,'duty:'],
  [/研究|论文|定位|发表|无人机/,'研究方向','跨视角地理定位与多视角图像生成。这里收录了四篇论文，含已录用论文。','publications'],
  [/软件|工具|开发|桌面/,'软件作品',software.map(s=>s.name).join('、')+'。可以在项目页直接试用互动示例。','my-projects'],
  [/项目|作品|做过/,'工程项目','包括多模态检测、无人机定位、图像检索、Qt 游戏和图像超分辨率。','/my-projects?work=uav'],
