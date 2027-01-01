@@ -20,9 +20,9 @@ const links=[
    <span><b>模拟桌面</b><small>在工作室试用 {{software.length}} 款软件</small></span>
   </button>
   <button class="scene earth" @click="$emit('go','world')">
-   <div aria-hidden="true" class="planet"><Planet :counts="visits?.counts"/></div>
+   <div aria-hidden="true" class="planet"><Planet preview :counts="visits?.counts"/></div>
    <PhArrowUpRight class="arrow"/>
-   <span><b>访客地球</b><small>{{visits?'累计 '+visits.total.toLocaleString()+' 位访客':'看看大家从哪里来'}}</small></span>
+   <span><b>访客地球</b><small>{{visits?'累计 '+visits.total.toLocaleString()+' 次访问':'看看大家从哪里来'}}</small></span>
   </button>
   <button v-for="[id,name,desc,icon,tone] in links" :key="id" :style="{'--tone':tone}" class="tool" @click="$emit('go',id)">
    <component :is="icon" weight="duotone" class="glyph"/>

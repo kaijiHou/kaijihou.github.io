@@ -262,7 +262,7 @@ function swipe(e) {
       <p>{{site.person.location}}　·　<a :href="'tel:'+site.person.phone">{{ site.person.phone }}</a></p>
       <div class="contact-actions">
       <button @click="emit('jump','ask')"><PhChatsCircle weight="duotone"/> 问问 Kai <PhArrowUpRight/></button>
-      <button class="globe-link" @click="emit('jump','world')"><PhGlobeHemisphereEast weight="duotone"/> 访客地球 {{visits ? ' · '+visits.total.toLocaleString()+' 位访客':''}} <PhArrowUpRight/></button>
+      <button class="globe-link" @click="emit('jump','world')"><PhGlobeHemisphereEast weight="duotone"/> 访客地球 {{visits ? ' · '+visits.total.toLocaleString()+' 次访问':''}} <PhArrowUpRight/></button>
       <button @click="$emit('navigate','novels')">读一篇故事 <PhArrowUpRight/></button>
       </div>
     </div>
