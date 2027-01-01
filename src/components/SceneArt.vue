@@ -30,7 +30,25 @@ let observer, resize, frame, visible = false, lastTime = 0
 const drops = Array.from({ length: 135 }, () => ({
   x: Math.random(), y: Math.random(), depth: Math.random(), phase: Math.random() * Math.PI * 2,
 }))
+// Use the same crop as the picture, including its contain-like frame on tablets.
+function placeSun() {
+  const container=stage.value, img=photo.value
+  if(!container || !img || props.night)return
+  const w=img.clientWidth,h=img.clientHeight
+  const phone=portrait.matches
+  const [iw,ih,cx,cy,d]=phone?[909,1731,114,765,151]:[1585,992,560,221,150]
+  const scale=Math.max(w/iw,h/ih)
+  const [px,py]=getComputedStyle(img).objectPosition.split(' ').map(p=>parseFloat(p)/100)
+  const X=(container.clientWidth-w)+(w-iw*scale)*px+cx*scale
+  const verticalAlign = phone ? (container.clientWidth/container.clientHeight < .57 ? .47 : 0) : .5
+  const Y=(container.clientHeight-h)*verticalAlign+(h-ih*scale)*py+cy*scale
+  const style=container.parentElement.style
+  style.setProperty('--sun-x',X+'px')
+  style.setProperty('--sun-y',Y+'px')
+  style.setProperty('--sun-size',d*scale+'px')
+}
 function size() {
+  placeSun()
   const canvas = effects.value
   const ratio = Math.min(devicePixelRatio, 1.5)
   canvas.width = Math.round(canvas.clientWidth * ratio)
@@ -92,7 +110,7 @@ function sync() {
     effects.value.getContext('2d').clearRect(0, 0, effects.value.width, effects.value.height)
   }
 }
-watch(() => props.night, center)
+watch(() => props.night, ()=>{center();placeSun()},{flush:'post'})
 onMounted(() => {
   size()
   resize = new ResizeObserver(size)
@@ -116,7 +134,7 @@ onBeforeUnmount(() => {
     <Transition name="reveal">
       <picture :key="night" :class="night ? 'window' : 'paper'" :data-chapter="night ? null : chapter">
         <source media="(max-aspect-ratio: 1/1)" :srcset="night ? nightPhone : dayPhone">
-        <img ref="photo" :src="night ? nightArt : day" alt="" fetchpriority="high" draggable="false">
+        <img ref="photo" @load="placeSun" :src="night ? nightArt : day" alt="" fetchpriority="high" draggable="false">
       </picture>
     </Transition>
     <canvas ref="effects"></canvas>
@@ -139,7 +157,8 @@ picture { transition: transform 1.15s cubic-bezier(.24,.72,.16,1); }
 .reveal-enter-from { opacity: 0; transform: scale(1.06); }
 .reveal-leave-to { opacity: 0; transform: scale(1.025); }
 @media (max-aspect-ratio: 1/1) {
-  .paper img { object-position: center 38%; }
+  .paper { height:min(100%,193vw);top:47%;translate:0 -47% }
+  .paper img { object-position: center 38%;mask-image:linear-gradient(transparent,black 11%,black 89%,transparent) }
   .window img { object-position: center 47%; }
 }
 @media (orientation: landscape) and (max-aspect-ratio: 156/100) {
@@ -147,7 +166,7 @@ picture { transition: transform 1.15s cubic-bezier(.24,.72,.16,1); }
   .paper img { object-position: 32% center; mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent); }
 }
 @media (orientation: portrait) and (min-aspect-ratio: 57/100) {
-  .paper { height: 90%; }
+  .paper { height: 90%; top:0; translate:none; }
   .paper img { object-position: center 37%; mask-image: linear-gradient(#000 94%, transparent); }
 }
 @media (orientation: landscape) and (min-aspect-ratio: 19/10) and (max-height: 520px) {

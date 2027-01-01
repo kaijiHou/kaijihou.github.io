@@ -28,6 +28,15 @@ onMounted(()=>{
   resize=new ResizeObserver(([entry])=>{
     const {width,height}=entry.contentRect
     portrait.value=width<=height*.92
+    // Match the painting's cover scale, alignment and transform origin.
+    const tall=portrait.value
+    const [iw,ih,ax,ay]=tall?[862,1825,.5,.55]:[1672,941,.59,.5]
+    const scale=Math.max(width/iw,height/ih)
+    const [sx,sy]=art.value.sun
+    const style=node.parentElement.style
+    style.setProperty('--sun-x',((width-iw*scale)*ax+(sx+(sx-iw/2)*.016)*scale)+'px')
+    style.setProperty('--sun-y',((height-ih*scale)*ay+(sy+(sy-ih/2)*.016)*scale)+'px')
+    style.setProperty('--sun-size',scale*52+'px')
   })
   resize.observe(node)
   observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()})
