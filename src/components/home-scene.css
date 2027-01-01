@@ -76,39 +76,13 @@
 .studio h1 { display: flex; justify-content: center; align-items: baseline; gap: .25em; font-size: 4.92vw; letter-spacing: .056em; line-height: 1.12; font-weight: 750; }
 .studio h1 span { font-size: .365em; font-weight: 500; letter-spacing: 0; }
 .studio .role { margin-top: .86vw; font-size: 1.59vw; letter-spacing: .15em; }
-.pins { font: 600 clamp(16px, 1.42vw, 28px)/1.22 var(--font); }
-.pins .pin {
-  --stem: clamp(64px, 8.45vw, 16vh);
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  translate: -50% -100%;
-  flex-direction: column;
-  gap: 0;
-  white-space: nowrap;
-}
-.pin-publications { --x: 16.4%; --y: 44.2%; }
-.pin-my-projects { --x: 45.4%; --y: 56.4%; }
-.pin-novels { --x: 87.2%; --y: 54.3%; }
-.pins .pin-my-projects, .pins .pin-novels { --stem: min(8.25vh, 5.2vw); }
-.pin span, .studio .contact-link, .switch {
+.studio .contact-link, .switch {
   border: 1px solid #fff9;
   border-radius: 4em;
   background: #120d1bbd;
   backdrop-filter: blur(13px);
   box-shadow: 0 4px 24px #10062128;
 }
-.pin span {
-  padding: .45em 1.04em;
-  display: flex;
-  gap: .5em;
-  align-items: center;
-  transition: color .24s, background .24s, box-shadow .24s, transform .24s;
-}
-.pin-my-projects span { color: #271300; background: #ffe293; border-color: #ffeca9; box-shadow: 0 0 24px #ffb74566; }
-.pin::after { content: ""; order: 1; height: var(--stem); border-left: 1.5px solid #ffebca; filter: drop-shadow(0 0 3px #ffb962); }
-.pin-target { order: 2; color: #fff; filter: drop-shadow(0 0 2px #ff9f38) drop-shadow(0 0 6px #ff881a); animation: pulse 3.4s ease-in-out infinite; margin-top: -2px; }
-@keyframes pulse { 50% { filter: drop-shadow(0 0 2px #ff9f38) drop-shadow(0 0 8px #ff6700); transform: scale(.84); } }
 .cover-footer { bottom: max(4.2%, env(safe-area-inset-bottom)); inset-inline: 3.9%; }
 .switch {
   display: inline-flex;
@@ -122,9 +96,6 @@
 .book .switch [aria-pressed=true] { background: #171419; color: #fff; }
 .studio .switch [aria-pressed=true] { color: #251723; background: #ffe1a3; }
 .studio .contact-link { padding: .56em 1.48em; font-size: .96em; font-weight: 550; }
-.experience-link { flex-direction: column; position: absolute; left: 50%; translate: -50% 0; bottom: 0; font-size: .86em; font-weight: 530; }
-.experience-link svg { animation: down 2.6s ease-in-out infinite; }
-@keyframes down { 50% { transform: translateY(4px); } }
 .book .cover-footer { bottom: 3.55%; inset-inline: var(--gutter) 3%; }
 .chapters {
   position: absolute;
@@ -144,8 +115,8 @@
 @media (hover:hover) {
   .book-nav button:hover, .book .quick a:hover, .book-actions .get-in-touch:hover, .chapters button:hover { color: var(--red); }
   .book .turn button:hover, .book-actions .work:hover { background: var(--red); color: white; border-color: var(--red); transform: translateY(-2px); }
-  .pin:hover span, .pin:focus-visible span, .studio .contact-link:hover { background: #ffe293; color: #211020; text-shadow: none; box-shadow: 0 0 32px #ffae387a; transform: translateY(-3px); }
-  .studio .quick a:hover, .studio .open-nav:hover, .experience-link:hover { color: #ffdc98; }
+  .studio .contact-link:hover { background: #ffe293; color: #211020; text-shadow: none; box-shadow: 0 0 32px #ffae387a; transform: translateY(-3px); }
+  .studio .quick a:hover, .studio .open-nav:hover { color: #ffdc98; }
   .switch button:hover { box-shadow: 0 0 0 1px currentColor inset; }
 }
 @media (min-aspect-ratio: 18/10) {
@@ -158,8 +129,6 @@
   .book .intro { left: 3.6%; top: 17%; }
   .book h1 { font-size: 6.1vw; }
   .book .role { font-size: 1.48vw; }
-  .pin-publications { --x: 11.8%; }
-  .pin-novels { --x: 90.2%; }
 }
 @media (max-width: 1080px) {
   .cover { --gutter: 3.6%; }
@@ -204,15 +173,7 @@
   .studio h1 { font-size: clamp(44px, 12vw, 8svh); letter-spacing: .025em; }
   .studio h1 span { font-size: .425em; }
   .studio .role { font-size: clamp(15px, 4.3vw, 2.9svh); margin-top: 1.8svh; }
-  .pin-publications { --x: 16.75%; --y: 61.9%; }
-  .pin-my-projects { --x: 49%; --y: 60.9%; }
-  .pin-novels { --x: 83.2%; --y: 61.4%; }
-  .pins { font-size: clamp(13px, 3.58vw, 20px); }
-  .pins .pin { --stem: max(32px, 5.45svh); }
-  .pin span { min-height: 40px; padding: .6em .84em; gap: .3em; }
-  .pin-target { width: 19px; height: 19px; }
   .cover-footer, .book .cover-footer { bottom: max(3.6%, env(safe-area-inset-bottom)); inset-inline: 4%; }
-  .experience-link { font-size: clamp(12px, 3.4vw, 16px); }
   .studio .contact-link { padding: .45em 1em; }
   .switch { font-size: clamp(13px, 3.3vw, 16px); }
   .switch button { min-height: 38px; gap: .32em; padding-inline: .65em; }
@@ -224,7 +185,6 @@
   .chapters { position: static; translate: none; font-size: 16px; gap: 2.2vw; }
   .chapters button { min-width: 44px; padding: .41em .2em; }
   .studio .contact-link { font-size: 13px; min-width: 112px; }
-  .studio .experience-link { left: 53%; gap: .3em; }
   .studio .switch { font-size: 13px; }
 }
 @media (max-width: 370px) {
@@ -233,9 +193,7 @@
   .switch button { padding-inline: .51em; }
   .studio .contact-link { min-width: auto; padding: .5em .8em; }
   .studio .contact-link svg { display: none; }
-  .studio .experience-link { left: 55%; }
   .chapters { gap: .7vw; font-size: 15px; }
-  .pin span { padding-inline: .65em; }
 }
 @media (min-aspect-ratio: 1/1) and (max-width: 810px) and (orientation: landscape) {
   .cover { height: max(440px, 64vw); }
@@ -244,13 +202,11 @@
   .book .role, .book-actions { font-size: 14px; }
   .book-actions { gap: 12px; }
   .book-actions .work { min-width: 96px; padding: .5em .85em; }
-  .pins { font-size: 14px; }
-  .pins .pin { --stem: 44px; }
   .studio .intro { top: 13%; }
   .studio .role { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pin-target, .intro, .book-links, .experience-link svg { animation: none; }
+  .intro, .book-links { animation: none; }
 }
 /* Keep the captions clear of the bridge abutment on compact screens. */
 @media (orientation: landscape) and (max-aspect-ratio: 156/100) {
@@ -288,10 +244,6 @@
   .studio .intro { top: 11%; }
   .studio h1 { font-size: min(5vw, 9svh); }
   .studio .role { font-size: 14px; }
-  .pins { font-size: 14px; }
-  .pins .pin { --stem: 8svh; }
-  .pin-my-projects { --y: 60%; }
-  .pin-target { width: 16px; height: 16px; }
   .cover-footer, .book .cover-footer { bottom: 3%; }
   .book::after {
     content: "";
@@ -306,7 +258,6 @@
   .chapters::before, .chapters::after { display: none; }
   .chapters { gap: 2vw; }
   .chapters button { min-width: 44px; }
-  .experience-link { gap: .1em; }
 }
 @media (orientation: landscape) and (max-width: 740px) {
   .book .intro { left: 3%; }
@@ -384,15 +335,12 @@
  .cover .switch button{padding:0 .68em}
  .cover .switch button:not([aria-pressed=true]) svg{display:none}
  .dusk .lights,.studio .contact-link{font-size:13px;min-height:40px;padding:.6em 1em;min-width:0}
- .dusk .experience-link,.studio .experience-link{left:57%}
  .dusk .lights svg:last-child{display:none}
  .book .chapters{gap:.75vw;font-size:15px}
  .book .turn{display:none}
  .book .chapters{position:static;translate:none}
 }
 @media(max-width:525px){
- .cover .experience-link{left:50%;bottom:calc(100% + 10px);flex-direction:row-reverse;text-shadow:0 2px 8px #080912;font-size:13px}
- .experience-link svg{height:18px;width:18px}
  .cover .switch button{padding-inline:.56em}
  .cover .switch{font-size:13px}
  .book .chapters button{padding:0;min-width:38px}
@@ -418,20 +366,9 @@
 /* Keep the scene controls inside the visible viewport, including widescreen. */
 .cover:not(.immersed){height:100vh;height:100svh}
 .cover .cover-footer{bottom:max(6.3svh,env(safe-area-inset-bottom,0px))}
-.cover .pin{z-index:1}
-.book .pin,.dusk .pin{--stem:clamp(24px,6.6svh,90px)}
-.book .pin-publications{--x:40%;--y:42%}
-.book .pin-my-projects{--x:62%;--y:52%}
-.book .pin-novels{--x:86%;--y:46%}
-.book .pin span,.book .ask-link,.book .experience-link{background:#fffcf6f2;color:#311c22;border:1px solid #fff;box-shadow:0 4px 19px #34152433;text-shadow:none}
-.book .ask-link,.book .experience-link{border-radius:3em;padding:.5em 1em;flex-direction:row;font:600 clamp(13px,1vw,18px)/1.2 var(--font)}
-.book .pin-my-projects span,.book .pin:is(:hover,:focus-visible) span,.book .ask-link:hover{background:#a6241c;color:white;border-color:#ffded0}
-.book .pin:after{border-color:#b92418;filter:drop-shadow(0 0 2px white)}
-.book .pin-target{background:#ae1915;border-radius:50%;box-shadow:0 0 0 5px #fffc}
-.dusk .pin-publications{--x:46%;--y:51%}
-.dusk .pin-my-projects{--x:67%;--y:41%}
-.dusk .pin-novels{--x:87%;--y:49%}
-.dusk .pin-my-projects span{background:#ffb585;border-color:#ffe3a5}
+.book .ask-link{background:#fffcf6f2;color:#311c22;border:1px solid #fff;box-shadow:0 4px 19px #34152433;text-shadow:none}
+.book .ask-link{border-radius:3em;padding:.5em 1em;flex-direction:row;font:600 clamp(13px,1vw,18px)/1.2 var(--font)}
+.book .ask-link:hover{background:#a6241c;color:white;border-color:#ffded0}
 .future-grid{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(140deg,#143bff33,transparent,#e12ab533);mix-blend-mode:screen}
 .future-grid:before{content:'';position:absolute;inset:56% -50% -50%;transform:perspective(50vh) rotateX(62deg);background:linear-gradient(#4ff7 1px,transparent 1px),linear-gradient(90deg,#4ff7 1px,transparent 1px);background-size:6vw 6vw;animation:flow 4s linear infinite}
 .future-grid i{position:absolute;top:calc(14% + var(--n)*3%);width:13%;height:2px;background:linear-gradient(90deg,transparent,#77ffff);box-shadow:0 0 9px cyan;animation:comet 6s linear infinite;animation-delay:calc(var(--n)*-2.35s)}
@@ -440,33 +377,14 @@
 @keyframes comet{from{left:-20%}to{left:130%}}
 @media(max-aspect-ratio:1/1){
  .cover .cover-footer{bottom:max(5.2svh,env(safe-area-inset-bottom))}
- .cover:not(.studio) .pin{--y:55%;--stem:5.6svh;--x:17%}
- .cover:not(.studio) .pin-my-projects{--x:50%;--y:58%}
- .cover:not(.studio) .pin-novels{--x:83%}
- .cover.dusk .pin{--y:58%}
- .cover.dusk .pin-my-projects{--y:56%}
  .cover .future-off{top:33%}
 }
-@media(max-width:740px){.cover .book-nav{display:none}.book .experience-link{bottom:calc(100% + 6px);font-size:12px;min-height:32px}.cover .pin span{padding-inline:.65em;font-size:min(3.4vw,15px)}}
+@media(max-width:740px){.cover .book-nav{display:none}}
 @media(min-aspect-ratio:21/10){.book .intro{transform-origin:top left;scale:.83}.studio .intro{top:14%}.cover .cover-footer{bottom:4svh}}
-@media(max-height:500px) and (orientation:landscape){.cover .pin span{font-size:13px}.book .experience-link{display:none}.cover .cover-footer{bottom:3%}.cover .pin{--stem:4svh}}
+@media(max-height:500px) and (orientation:landscape){.cover .cover-footer{bottom:3%}}
 @media(prefers-reduced-motion:reduce){.future-grid i,.future-grid:before{animation:none}}
 
-.landmarks button{position:absolute;left:35%;top:19%;width:11%;height:25%;border-radius:40%}
-.landmarks button:nth-child(2){left:47%;top:47%;width:31%;height:16%;rotate:-4deg}
-.landmarks button:nth-child(3){left:81%;top:14%;width:14%;height:32%}
-.dusk .landmarks button{left:40%;top:42%;width:13%;height:15%}
-.dusk .landmarks button:nth-child(2){left:59%;top:25%;width:15%;height:22%}
-.dusk .landmarks button:nth-child(3){left:79%;top:34%;width:17%;height:20%}
-.cover .pin.lit span{transform:translateY(-3px);box-shadow:0 0 0 3px #fff9,0 5px 30px #ff9456a6}
-@media(max-aspect-ratio:1/1){
- .cover .landmarks button{left:3%;top:40%;width:26%;height:17%}
- .cover .landmarks button:nth-child(2){left:27%;top:53%;width:45%;height:14%}
- .cover .landmarks button:nth-child(3){left:74%;top:39%;width:24%;height:16%}
- .dusk .landmarks button:nth-child(2){top:42%;height:13%}
-}
 @media(min-aspect-ratio:1/1) and (max-aspect-ratio:13/10){
- .dusk .pin-publications{--x:49%}
  .dusk .evening-copy p{max-width:34vw}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -510,7 +428,7 @@
   color:#fff5c3;isolation:isolate
 }
 .book .sky-link{color:#df553d}
-.studio .sky-link{left:36%;top:22%;--diameter:clamp(32px,3.4vw,68px);color:#ffeac5}
+.studio .sky-link{left:32%;top:22%;--diameter:clamp(32px,3.4vw,68px);color:#ffeac5}
 .sky-link:after{
  content:"";position:absolute;width:112%;aspect-ratio:1;border:1px solid currentColor;border-radius:100%;
  pointer-events:none;animation:solar 4.5s ease-out infinite;opacity:.55
@@ -532,30 +450,23 @@
 .sky-tip svg{vertical-align:-2px}
 .sky-link:focus-visible .sky-tip{opacity:1}
 @media(hover:hover){.sky-link:hover .sky-tip{opacity:1}.sky-link:hover:after{animation:none;opacity:.95}}
-.cover .profile-links,.chapter-icon{display:none}
+.cover .profile-links{display:none}
 @media(orientation:landscape) and (max-aspect-ratio:14/10){
  .studio .sky-link{left:34%;top:24%}
 }
 @media(max-width:760px) and (orientation:landscape){
  .cover .sky-link{max-width:52px}
 }
-@media(orientation:landscape){
- .book .pin-publications{--x:43%}
- .dusk .pin-my-projects{--x:72%}
-}
 @media(orientation:landscape) and (max-width:1010px){
  .cover .cover-footer{inset-inline:3%}
  .cover .side-links{gap:6px}
- .cover .experience-link{bottom:0;left:50%;min-height:42px}
  .cover .side-links>button:not(.world-link){display:none}
 }
 @media(orientation:landscape) and (max-width:760px){
  .cover .switch button{padding-inline:8px}
- .cover .experience-link{display:none}
 }
 
-/* Portrait layout: a compact identity block above the skyline, then
-   one row of scene links and one row for themes and the visitor globe. */
+/* Keep the portrait toolbar separate from the interactive illustration. */
 @media(max-aspect-ratio:1/1){
  .cover:not(.immersed){
   --edge:clamp(14px,4.7vw,36px);
@@ -572,7 +483,7 @@
  .cover .quick .open-nav svg{width:25px}
  .cover .quick .rain :deep(svg){width:24px}
  .cover .quick .explore-trigger{margin-right:4px}
- .cover .local-clock,.cover .book-actions,.cover .evening-links,.cover .experience-link,
+ .cover .local-clock,.cover .book-actions,.cover .evening-links,
  .cover .side-links>button:not(.world-link),.cover .book-nav{display:none}
  .cover .open-nav{display:inline-flex}
  .cover .intro,.cover .evening-copy{
@@ -597,26 +508,9 @@
  .studio .sky-link{left:80%;top:36%;--diameter:clamp(30px,8vw,46px)}
  .book .sky-tip{left:0}
  .studio .sky-tip{right:0}
- .cover .pins,.cover .cover-footer{
+ .cover .cover-footer{
    position:absolute;inset-inline:var(--edge);margin-inline:auto;max-width:540px;z-index:2
  }
- .cover .pins{
-   bottom:calc(var(--foot) + 48px + clamp(12px,2svh,25px));
-   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
-   border-radius:17px;background:#0e1023bf;border:1px solid #ffffff45;
-   box-shadow:0 4px 16px #0a081b22;backdrop-filter:blur(20px);text-shadow:none;
-   font:620 clamp(13px,3.55vw,17px)/1.3 var(--font)
- }
- .book .pins{background:#fffffff2;color:#211e27;border-color:#fff}
- .cover .pins .pin{position:relative;inset:auto;translate:none;min-height:clamp(50px,6.55svh,62px)}
- .cover .pin+.pin:before{content:"";position:absolute;left:0;height:18px;width:1px;background:currentColor;opacity:.19}
- .cover .pins .pin span{padding:0;min-height:0;gap:.4em;color:inherit;box-shadow:none;background:none;
-   border:none;backdrop-filter:none;transform:none}
- .cover .pins .pin:after,.cover .pin-target,.cover .pin .out{display:none}
- .cover .chapter-icon{display:block;font-size:1.35em;color:#ffd19c}
- .book .chapter-icon{color:#ac281e}
- .cover .pin.lit{color:#ffe0a5}
- .book .pin.lit{color:#a32316}
  .cover .cover-footer{bottom:var(--foot);gap:8px}
  .cover .switch{height:46px;padding:3px;font-size:clamp(12px,3.33vw,15px);margin:0}
  .cover .switch button{min-width:44px;min-height:0;padding-inline:clamp(9px,2.8vw,16px);position:relative}
@@ -625,15 +519,6 @@
  .cover .world-link{height:46px;min-height:46px;font-size:clamp(12px,3.3vw,14px);gap:7px;padding:5px 12px 5px 6px}
  .cover .world-link img{width:33px;height:33px}
  .cover .world-link small{font-size:11px}
- .landmarks button:after{content:'';position:absolute;width:7px;height:7px;border:2px solid #fff;
-  border-radius:50%;background:#b6251b;box-shadow:0 0 0 4px #fff7,0 0 12px #69200e66;pointer-events:none}
- .dusk .landmarks button:after{background:#ffb970;border-color:#fff;box-shadow:0 0 0 4px #ffcc7461,0 0 14px #ff6323}
- .cover.book .landmarks button:first-child{top:41%;left:12%;width:16%;height:15%}
- .cover.book .landmarks button:nth-child(2){top:54%;height:13%}
- .cover.book .landmarks button:last-child{top:40%;left:75%;width:23%;height:17%}
- .cover.dusk .landmarks button:first-child{top:48%;height:12%}
- .cover.dusk .landmarks button:nth-child(2){top:46%;height:12%}
- .cover.dusk .landmarks button:last-child{top:48%;height:12%}
  .cover:not(.book):after{content:'';position:absolute;pointer-events:none;inset:auto 0 0;height:26%;background:linear-gradient(transparent,#050715b8)}
  .cover.dusk .evening-copy,.cover.dusk .profile-links{text-shadow:0 1px 8px #140b2b,0 0 22px #10071e}
 }
@@ -657,3 +542,91 @@
  .studio .sky-link{top:35%}
 }
 @media(prefers-reduced-motion:reduce){.sky-link:after{animation:none}}
+
+/* Positions are fractions of each source image. The art components provide
+   the actual frame after cover cropping and device rotation. */
+.scene-map{
+ position:absolute;inset:0;z-index:1;pointer-events:none;
+ --glow:#ffda95;--glass:#121426e8;--ink:#fffaf1;
+ --margin:clamp(58px,5vw,82px);
+}
+.book .scene-map{--glow:#b52420;--glass:#fffaf4f2;--ink:#401815}
+.dusk .scene-map{--glow:#ffba82;--glass:#251733ea}
+.scene-map .spot{
+ pointer-events:auto;position:absolute;translate:-50% -50%;
+ left:clamp(var(--margin),calc(var(--art-left) + var(--art-width)*var(--x)),100% - var(--margin));
+ top:clamp(23%,calc(var(--art-top) + var(--art-height)*var(--y)),76%);
+ width:var(--w);min-width:44px;height:var(--h);border-radius:30%;
+ touch-action:manipulation;--lift:clamp(28px,6svh,80px)
+}
+.spot .flag{
+ position:absolute;bottom:calc(50% + var(--lift));display:flex;align-items:center;gap:.42em;
+ white-space:nowrap;color:var(--ink);background:var(--glass);backdrop-filter:blur(12px);
+ border-radius:32px;border:1px solid color-mix(in srgb,var(--glow) 53%,transparent);
+ font:600 clamp(13px,1vw,17px)/1.25 var(--font);padding:.55em .94em .55em .79em;
+ box-shadow:0 4px 15px #070e292b;transition:background-color .2s,color .2s,box-shadow .2s
+}
+.flag svg{font-size:1.36em;color:var(--glow)}
+.short-label{display:none}
+.spot:before{
+ content:'';position:absolute;bottom:50%;width:1px;height:var(--lift);
+ background:var(--glow);box-shadow:0 0 4px var(--glass)
+}
+.beacon,.beacon:before{
+ position:absolute;width:10px;height:10px;border:2px solid #fff;border-radius:50%;
+ background:var(--glow);box-shadow:0 0 12px var(--glow)
+}
+.beacon:before{content:'';inset:-2px;background:none;border:1px solid var(--glow);box-shadow:none}
+.spot:is(:hover,:focus-visible) .flag{
+ background:var(--glow);color:var(--glass);box-shadow:0 0 0 3px #ffffff54,0 4px 20px #1207293b
+}
+.spot:is(:hover,:focus-visible) svg{color:inherit}
+.scene-map .spot:focus-visible{outline:none}
+.scene-map .spot:focus-visible .flag{outline:3px solid var(--ink);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ .beacon:before{animation:signal 3.5s ease-out infinite}
+ .spot:nth-child(2) .beacon:before{animation-delay:-1.2s}
+ .spot:last-child .beacon:before{animation-delay:-2.4s}
+ @keyframes signal{0%,55%{opacity:0;scale:1}60%{opacity:1}100%{opacity:0;scale:2.8}}
+}
+/* The tower and the sun share the skyline. Lead the two outer labels
+   inward, leaving both the sun and the pagoda visible and tappable. */
+.book .spot-publications{--direction:1}
+.book .spot-experience{--direction:-1}
+.book .spot:not(.spot-my-projects) .flag{
+ translate:calc((50% + 10px)*var(--direction)) 50%
+}
+.book .spot:not(.spot-my-projects):before{
+ transform-origin:bottom;transform:skewX(calc(-28deg*var(--direction)))
+}
+.book .spot-publications{--x:.40;--y:.31;--w:10%;--h:20%}
+.book .spot-my-projects{--x:.61;--y:.49;--w:32%;--h:14%}
+.book .spot-experience{--x:.86;--y:.33;--w:15%;--h:24%}
+.dusk .spot-publications{--x:.47;--y:.48;--w:14%;--h:16%}
+.dusk .spot-my-projects{--x:.71;--y:.33;--w:10%;--h:22%}
+.dusk .spot-experience{--x:.85;--y:.44;--w:15%;--h:20%}
+.studio .spot-publications{--x:.13;--y:.47;--w:21%;--h:24%}
+.studio .spot-my-projects{--x:.45;--y:.58;--w:29%;--h:16%}
+.studio .spot-experience{--x:.90;--y:.42;--w:16%;--h:27%}
+@media(max-aspect-ratio:1/1),(max-width:880px){
+ .scene-map{--margin:42px}
+ .spot .flag{font-size:clamp(12px,3.45vw,16px);padding:.47em .8em .47em .68em;gap:.32em}
+ .short-label{display:inline}
+ .full-label{display:none}
+ .scene-map .spot{--lift:clamp(21px,4svh,40px)}
+}
+@media(max-aspect-ratio:1/1){
+ .book .spot-publications{--x:.21;--y:.49;--w:18%;--h:14%}
+ .book .spot-my-projects{--x:.49;--y:.62;--w:40%;--h:13%}
+ .book .spot-experience{--x:.85;--y:.49;--w:24%;--h:14%}
+ .studio .spot-publications{--x:.15;--y:.627;--w:25%;--h:10%}
+ .studio .spot-my-projects{--x:.45;--y:.607;--w:32%;--h:11%}
+ .studio .spot-experience{--x:.89;--y:.574;--w:20%;--h:7%}
+ .studio .spot-experience:after{content:'';position:absolute;top:100%;right:0;width:35%;height:100%}
+ .book .spot:not(.spot-my-projects){--lift:clamp(27px,5.2svh,58px)}
+}
+@media(max-aspect-ratio:92/100){
+ .dusk .spot-publications{--x:.32;--y:.55;--w:25%;--h:12%}
+ .dusk .spot-my-projects{--x:.58;--y:.49;--w:15%;--h:15%}
+ .dusk .spot-experience{--x:.83;--y:.56;--w:20%;--h:10%}
+}

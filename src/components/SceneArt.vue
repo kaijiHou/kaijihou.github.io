@@ -43,6 +43,10 @@ function placeSun() {
   const verticalAlign = phone ? (container.clientWidth/container.clientHeight < .57 ? .47 : 0) : .5
   const Y=(container.clientHeight-h)*verticalAlign+(h-ih*scale)*py+cy*scale
   const style=container.parentElement.style
+  style.setProperty('--art-left',X-cx*scale+'px')
+  style.setProperty('--art-top',Y-cy*scale+'px')
+  style.setProperty('--art-width',iw*scale+'px')
+  style.setProperty('--art-height',ih*scale+'px')
   style.setProperty('--sun-x',X+'px')
   style.setProperty('--sun-y',Y+'px')
   style.setProperty('--sun-size',d*scale+'px')
@@ -54,6 +58,7 @@ function size() {
   canvas.width = Math.round(canvas.clientWidth * ratio)
   canvas.height = Math.round(canvas.clientHeight * ratio)
   // The reduced-motion stylesheet hides the canvas, but the room is still interactive.
+  if(!props.night)return
   const f=framing(stage.value.clientWidth,stage.value.clientHeight,portrait.matches)
   for(const k of ['width','height','left','top'])stage.value.parentElement.style.setProperty('--art-'+k,f[k]+'px')
 }
@@ -110,7 +115,7 @@ function sync() {
     effects.value.getContext('2d').clearRect(0, 0, effects.value.width, effects.value.height)
   }
 }
-watch(() => props.night, ()=>{center();placeSun()},{flush:'post'})
+watch(() => props.night, ()=>{center();size()},{flush:'post'})
 onMounted(() => {
   size()
   resize = new ResizeObserver(size)
@@ -153,6 +158,7 @@ img { object-fit: cover; transform: translate(var(--mx, 0),var(--my, 0)) scale(1
 picture { transition: transform 1.15s cubic-bezier(.24,.72,.16,1); }
 .paper[data-chapter="0"] { transform-origin: 47% 40%; transform: scale(1.052); }
 .paper[data-chapter="1"] { transform-origin: 76% 46%; transform: scale(1.037); }
+.paper[data-chapter="2"] { transform-origin: 86% 32%; transform: scale(1.045); }
 .reveal-enter-active, .reveal-leave-active { transition: opacity .55s ease, transform .68s ease; }
 .reveal-enter-from { opacity: 0; transform: scale(1.06); }
 .reveal-leave-to { opacity: 0; transform: scale(1.025); }

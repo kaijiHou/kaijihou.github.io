@@ -34,6 +34,10 @@ onMounted(()=>{
     const scale=Math.max(width/iw,height/ih)
     const [sx,sy]=art.value.sun
     const style=node.parentElement.style
+    style.setProperty('--art-left',(width-iw*scale)*ax+'px')
+    style.setProperty('--art-top',(height-ih*scale)*ay+'px')
+    style.setProperty('--art-width',iw*scale+'px')
+    style.setProperty('--art-height',ih*scale+'px')
     style.setProperty('--sun-x',((width-iw*scale)*ax+(sx+(sx-iw/2)*.016)*scale)+'px')
     style.setProperty('--sun-y',((height-ih*scale)*ay+(sy+(sy-ih/2)*.016)*scale)+'px')
     style.setProperty('--sun-size',scale*52+'px')

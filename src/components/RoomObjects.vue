@@ -26,9 +26,7 @@ function city(i){spot.value=i;landmark.value.showModal()}
 </script>
 <template>
 <div class="hot">
- <button class="zone drone" aria-label="无人机 · 探索论文" @click="$emit('go','publications')"></button>
- <button class="zone screen" aria-label="电脑 · 打开模拟桌面" @click="$emit('go','desk')"></button>
- <button class="zone shelf" aria-label="书架 · 小说创作" @click="$emit('go','novels')"></button>
+ <button class="zone keyboard" aria-label="键盘 · 打开模拟桌面" title="打开模拟桌面" @click="$emit('go','desk')"></button>
  <button class="zone tower" aria-label="龟山电视塔 · 眺望江城" title="龟山电视塔" @click="city(0)"></button>
  <button class="zone bridge" aria-label="武汉长江大桥 · 眺望江城" title="武汉长江大桥" @click="city(1)"></button>
  <button v-for="(name,i) in ['蓝灰鹦鹉','白头鹦鹉','黄脸鹦鹉']" :key="name" class="zone bird" :class="'bird'+i" :aria-label="name+' · 打个招呼'" @click="chirp(i)">
@@ -50,7 +48,7 @@ function city(i){spot.value=i;landmark.value.showModal()}
 .hot{position:absolute;pointer-events:none;left:var(--art-left);top:var(--art-top);width:var(--art-width);height:var(--art-height)}
 .hot .zone{position:absolute;pointer-events:auto;border:0;background:transparent;border-radius:16px;min-height:36px;color:white}
 .zone:hover,.zone:focus-visible{background:#fff1bd0b;box-shadow:0 0 23px #fff1bd42,inset 0 0 24px #fff1bd29}
-.drone{left:4%;top:30%;width:13%;height:10%}.screen{left:29%;top:52%;width:31%;height:15%}.shelf{left:81%;top:29%;width:16%;height:29%}
+.keyboard{left:42%;top:69%;width:17%;height:6%}
 .tower{left:60%;top:22%;width:7%;height:15%}.bridge{left:32%;top:36%;width:22%;height:8%}
 .bird{top:54%;width:5%;height:13%}.bird0{left:60%;width:6.5%}.bird1{left:66.5%}.bird2{left:71.5%}
 .bird:before,.tower:before{content:'';width:6px;height:6px;background:#fff8df;border-radius:50%;box-shadow:0 0 0 5px #ffcf843d,0 0 10px 3px #ffb658;position:absolute;top:-5%;animation:shine 3s infinite}
@@ -72,7 +70,7 @@ function city(i){spot.value=i;landmark.value.showModal()}
 .vista .close-city{position:absolute;top:18px;right:18px;color:white;padding:10px;border-radius:50%;background:#06091699}
 @media(max-aspect-ratio:1/1){
  .tower{top:34%;left:60%;width:13%;height:10%}.bridge{left:4%;top:43%;width:42%;height:6%}
- .drone{left:2%;top:58%;width:24%;height:7%}.screen{left:28%;top:57%;width:34%;height:8%}.shelf{left:88%;top:53%;width:12%;height:13%}
+ .keyboard{left:40%;top:67%;width:21%;height:4%}
  .bird{top:61%;width:9%;height:7%}.bird0{left:62%;width:11%}.bird1{left:73%}.bird2{left:82%}.greet{right:0;border-radius:18px 18px 3px 18px}
  .vista:before{background-size:cover,auto 173%;background-position:center,65% 12%}.vista{padding:7%}
 }

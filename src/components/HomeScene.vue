@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref, onBeforeUnmount, onMounted, nextTick } from 'vue'
-import { PhSunHorizon, PhMapPin, PhArrowRight, PhArrowUpRight, PhCaretDown, PhList, PhMoonStars, PhRadioButton, PhSun } from '@phosphor-icons/vue'
+import { PhSunHorizon, PhMapPin, PhArrowRight, PhArrowUpRight, PhList, PhMoonStars, PhSun } from '@phosphor-icons/vue'
 import { PhMagnifyingGlass, PhCornersOut, PhX, PhClock } from '@phosphor-icons/vue'
-import { PhArticle, PhStack, PhFeather } from '@phosphor-icons/vue'
+import { PhArticle, PhStack, PhBriefcase } from '@phosphor-icons/vue'
 import { visits } from '../content/visits'
 import miniEarth from '../assets/earth/mini.webp'
 import RoomObjects from './RoomObjects.vue'
@@ -18,10 +18,18 @@ const props = defineProps({
 })
 const emit = defineEmits(['navigate', 'open-menu', 'appearance','search','jump'])
 const links = computed(() => props.nav.filter(item => item.id !== 'honors'))
-const chapters = ['publications','my-projects','novels'].map(id=>props.nav.find(n=>n.id===id))
+const destinations = [
+  { id:'publications', icon:PhArticle, short:'论文', book:'龟山电视塔', dusk:'西侧楼群', studio:'全息模型' },
+  { id:'my-projects', icon:PhStack, short:'项目', book:'长江大桥', dusk:'光谷中轴', studio:'电脑' },
+  { id:'experience', icon:PhBriefcase, short:'经历', book:'黄鹤楼', dusk:'东侧楼群', studio:'书架' },
+]
+const scene = computed(() => props.night ? 'studio' : props.dusk ? 'dusk' : 'book')
+const spots = computed(() => destinations.map(item => ({
+  ...item, label: props.nav.find(link => link.id === item.id).label,
+})))
 const selected=ref(null)
 const skyName=computed(()=>props.night?'月亮':props.dusk?'落日':'太阳')
-const page={line:'我做视觉算法，也写故事。',action:'关于我',id:'about'}
+const page={line:'计算机视觉与智能体研发',action:'关于我',id:'about'}
 const immersed=ref(false), cover=ref(),secret=ref(false), idle=ref(false)
 let recent=[],quiet
 const time=computed(()=>props.clock.toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))
@@ -84,7 +92,7 @@ function relight(){light.value=(light.value+1)%lights.length}
     <div v-if="dusk" :inert="immersed" class="evening-copy">
       <div class="place"><PhMapPin weight="fill"/> 武汉 · 光谷广场 <i/> OPTICS VALLEY</div>
       <h1 id="hero-title">{{person.name}}<span lang="en">{{person.nameEn}}</span></h1>
-      <p>研究计算机视觉，开发智能体，也写小说。</p>
+      <p>研究计算机视觉，开发智能体。</p>
       <div class="evening-links">
         <button @click="emit('navigate','about')">关于我 <PhArrowUpRight weight="bold"/></button>
         <button @click="emit('navigate','contact')">与我联系 <PhArrowUpRight/></button>
@@ -93,7 +101,7 @@ function relight(){light.value=(light.value+1)%lights.length}
     <div v-else :key="night" class="intro" :inert="immersed">
       <div v-if="!night" class="city">{{ person.location }} <span>/</span> WUHAN</div>
       <h1 id="hero-title">{{ person.name }}<span lang="en">{{ person.nameEn }}</span></h1>
-      <p v-if="night" class="role">算法工程师，也写小说。</p>
+      <p v-if="night" class="role">算法工程师 · 计算机视觉与智能体</p>
       <div v-else :key="page.action" class="book-links" aria-live="polite">
         <p class="role">{{ page.line }}</p>
         <div class="book-actions">
@@ -105,7 +113,6 @@ function relight(){light.value=(light.value+1)%lights.length}
 
     <nav class="profile-links" :inert="immersed" aria-label="个人介绍">
       <button @click="emit('navigate','about')">关于我</button>
-      <button @click="emit('navigate','experience')">工作经历</button>
       <button @click="emit('navigate','contact')">联系我 <PhArrowUpRight/></button>
     </nav>
     <button v-if="!immersed" class="sky-link" :aria-label="skyName+' · 访客地球'" aria-haspopup="dialog" @click="emit('jump','world')">
@@ -113,13 +120,16 @@ function relight(){light.value=(light.value+1)%lights.length}
       <span class="sky-tip" aria-hidden="true">访客地球 <PhArrowUpRight/></span>
     </button>
 
-    <div v-if="!night&&!immersed" class="landmarks">
-      <button v-for="(link,i) in chapters" :key="link.id" :title="link.label" :aria-label="(dusk?['西侧楼群','光谷中轴','东侧楼群']:['龟山电视塔','长江大桥','黄鹤楼'])[i]+' · '+link.label" @click="emit('navigate',link.id)" @pointerenter="selected=i" @pointerleave="selected=null"/>
-    </div>
-    <nav :inert="immersed" class="pins" aria-label="场景入口">
-      <button v-for="link in chapters" :key="link.id" class="pin" :class="['pin-' + link.id,{lit:!night&&selected===chapters.indexOf(link)}]" @pointerenter="selected=chapters.indexOf(link)" @pointerleave="selected=null" @focus="selected=chapters.indexOf(link)" @blur="selected=null" @click="emit('navigate', link.id)">
-        <span><component class="chapter-icon" weight="duotone" :is="[PhArticle,PhStack,PhFeather][chapters.indexOf(link)]"/>{{ link.label }} <PhArrowUpRight class="out"/></span>
-        <PhRadioButton class="pin-target" weight="bold" :size="24" />
+    <nav v-if="!immersed" class="scene-map" aria-label="场景入口">
+      <button v-for="(spot,i) in spots" :key="spot.id" class="spot" :class="'spot-'+spot.id"
+        :aria-label="spot[scene]+' · '+spot.label"
+        @pointerenter="selected=i" @pointerleave="selected=null"
+        @focus="selected=i" @blur="selected=null" @click="emit('navigate',spot.id)">
+        <span class="flag" aria-hidden="true">
+          <component :is="spot.icon" weight="duotone" />
+          <span class="full-label">{{ spot.label }}</span><span class="short-label">{{ spot.short }}</span>
+        </span>
+        <span class="beacon" aria-hidden="true"></span>
       </button>
     </nav>
 
@@ -130,7 +140,6 @@ function relight(){light.value=(light.value+1)%lights.length}
         <button :aria-pressed="night" title="夜晚 · 临江工作室" @click="secret=false;emit('appearance', 'dark')"><PhMoonStars weight="fill" />夜晚</button>
       </div>
       <template v-if="!immersed">
-        <button class="experience-link" @click="emit('navigate', 'experience')"><PhCaretDown :size="25" weight="bold" />查看经历</button>
         <div class="side-links">
         <button v-if="dusk" class="lights" :class="'tone-'+light" @click="relight" title="点击切换星河灯光" aria-label="切换星河灯光">
           <svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true"><path v-for="n in 4" :key="n" :d="'M1 '+(11+n)+' Q6 '+(-7+n*2)+' 12 '+(9+n)+' T25 8'" stroke="currentColor" stroke-linecap="round"/></svg>

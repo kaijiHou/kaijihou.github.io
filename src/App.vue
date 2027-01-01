@@ -95,14 +95,14 @@ const showBackTop = ref(false)
 const imageDialog = ref(null)
 const menuDialog = ref(null)
 import Lightbox from './components/Lightbox.vue'
-const nav = [
+const nav = computed(() => [
   { id: 'experience', label: '工作经历', en: 'Experience' },
   { id: 'publications', label: '论文研究', en: 'Publications' },
   { id: 'my-projects', label: '我的项目', en: 'My Projects' },
   { id: 'honors', label: '荣誉奖项', en: 'Honors' },
   { id: 'novels', label: '小说创作', en: 'Writing' },
   { id: 'about', label: '关于我', en: 'About' },
-]
+].filter(item => !isHomePage.value || item.id !== 'novels'))
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 async function navigate(id, duty) {
