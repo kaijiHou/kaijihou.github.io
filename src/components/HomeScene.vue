@@ -2,7 +2,6 @@
 import { computed, ref, onBeforeUnmount, onMounted, nextTick } from 'vue'
 import { PhSunHorizon, PhMapPin, PhArrowRight, PhArrowUpRight, PhList, PhMoonStars, PhSun } from '@phosphor-icons/vue'
 import { PhMagnifyingGlass, PhCornersOut, PhX, PhClock } from '@phosphor-icons/vue'
-import { PhArticle, PhStack, PhBriefcase } from '@phosphor-icons/vue'
 import { visits } from '../content/visits'
 import miniEarth from '../assets/earth/mini.webp'
 import RoomObjects from './RoomObjects.vue'
@@ -19,9 +18,9 @@ const props = defineProps({
 const emit = defineEmits(['navigate', 'open-menu', 'appearance','search','jump'])
 const links = computed(() => props.nav.filter(item => item.id !== 'honors'))
 const destinations = [
-  { id:'publications', icon:PhArticle, short:'论文', book:'龟山电视塔', dusk:'西侧楼群', studio:'全息模型' },
-  { id:'my-projects', icon:PhStack, short:'项目', book:'长江大桥', dusk:'光谷中轴', studio:'电脑' },
-  { id:'experience', icon:PhBriefcase, short:'经历', book:'黄鹤楼', dusk:'东侧楼群', studio:'书架' },
+  { id:'publications', short:'论文', book:'龟山电视塔', dusk:'西侧楼群', studio:'全息模型' },
+  { id:'my-projects', short:'项目', book:'长江大桥', dusk:'光谷中轴', studio:'电脑' },
+  { id:'experience', short:'经历', book:'黄鹤楼', dusk:'东侧楼群', studio:'书架' },
 ]
 const scene = computed(() => props.night ? 'studio' : props.dusk ? 'dusk' : 'book')
 const spots = computed(() => destinations.map(item => ({
@@ -125,11 +124,7 @@ function relight(){light.value=(light.value+1)%lights.length}
         :aria-label="spot[scene]+' · '+spot.label"
         @pointerenter="selected=i" @pointerleave="selected=null"
         @focus="selected=i" @blur="selected=null" @click="emit('navigate',spot.id)">
-        <span class="flag" aria-hidden="true">
-          <component :is="spot.icon" weight="duotone" />
-          <span class="full-label">{{ spot.label }}</span><span class="short-label">{{ spot.short }}</span>
-        </span>
-        <span class="beacon" aria-hidden="true"></span>
+        <span class="flag" aria-hidden="true">{{ spot.short }}</span>
       </button>
     </nav>
 

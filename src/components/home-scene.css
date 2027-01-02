@@ -428,20 +428,23 @@
   color:#fff5c3;isolation:isolate
 }
 .book .sky-link{color:#df553d}
-.studio .sky-link{left:32%;top:22%;--diameter:clamp(32px,3.4vw,68px);color:#ffeac5}
+.studio .sky-link{left:calc(var(--art-left) + var(--art-width)*.344);top:23.5%;--diameter:clamp(20px,2vw,38px);color:#ffeac5}
+.studio .sky-link:after{display:none}
 .sky-link:after{
  content:"";position:absolute;width:112%;aspect-ratio:1;border:1px solid currentColor;border-radius:100%;
  pointer-events:none;animation:solar 4.5s ease-out infinite;opacity:.55
 }
 @keyframes solar{0%,20%{scale:.88;opacity:0}40%{opacity:.62}80%,100%{scale:1.28;opacity:0}}
+/* Moon Phase and Libration, 2022. NASA's Scientific Visualization Studio, Ernie Wright.
+   https://svs.gsfc.nasa.gov/vis/a000000/a004900/a004955/frames/730x730_1x1_30p/moon.0401.jpg */
 .sky-link .moon{
  width:var(--diameter);aspect-ratio:1;border-radius:50%;
- background:radial-gradient(ellipse at 25% 33%,#baab8b80 3%,transparent 17%),
- radial-gradient(ellipse at 58% 68%,#9d8d7377 6%,transparent 24%),
- radial-gradient(circle at 65% 21%,#9c906766 5%,transparent 20%),
- radial-gradient(circle at 36% 33%,#fffef1 15%,#fff2d5 55%,#e9c8a8 86%);
- box-shadow:inset 0 0 4px #fff,0 0 8px #fff0ccae,0 0 28px 6px #ffd8bb61,0 0 70px 20px #ffbf7e24
+ background:url('../assets/home/moon.jpg') center/119% no-repeat;
+ filter:brightness(1.27) contrast(.76);opacity:.93;
+ box-shadow:0 0 4px #fff7eb99,0 0 15px 4px #ffeac549,0 0 36px 11px #dfd6ff1c;
+ transition:box-shadow .4s
 }
+.sky-link:is(:hover,:focus-visible) .moon{box-shadow:0 0 7px #fff7ea,0 0 24px 7px #fff6d562}
 .sky-tip{
  position:absolute;top:calc(100% + 8px);white-space:nowrap;background:#080f22eb;
  border:1px solid #ffffff45;color:white;border-radius:20px;padding:7px 12px;
@@ -451,9 +454,8 @@
 .sky-link:focus-visible .sky-tip{opacity:1}
 @media(hover:hover){.sky-link:hover .sky-tip{opacity:1}.sky-link:hover:after{animation:none;opacity:.95}}
 .cover .profile-links{display:none}
-@media(orientation:landscape) and (max-aspect-ratio:14/10){
- .studio .sky-link{left:34%;top:24%}
-}
+.cover-footer{pointer-events:none}
+.cover-footer button{pointer-events:auto}
 @media(max-width:760px) and (orientation:landscape){
  .cover .sky-link{max-width:52px}
 }
@@ -505,9 +507,9 @@
  .profile-links button+button:before{content:"";width:1px;height:13px;position:absolute;left:0;background:currentColor;opacity:.28}
  .profile-links button:first-child{color:#ffdb98}
  .book .profile-links button:first-child{color:#a42019}
- .studio .sky-link{left:80%;top:36%;--diameter:clamp(30px,8vw,46px)}
+ .studio .sky-link{left:21%;top:32.5%;--diameter:clamp(17px,4.9vw,30px)}
  .book .sky-tip{left:0}
- .studio .sky-tip{right:0}
+ .studio .sky-tip{left:0}
  .cover .cover-footer{
    position:absolute;inset-inline:var(--edge);margin-inline:auto;max-width:540px;z-index:2
  }
@@ -539,94 +541,75 @@
  .cover .city,.cover .place{display:none}
  .cover .profile-links button{min-height:40px}
  .cover:not(.immersed){--links-top:max(139px,24.6svh);--foot:max(14px,env(safe-area-inset-bottom,0px))}
- .studio .sky-link{top:35%}
 }
 @media(prefers-reduced-motion:reduce){.sky-link:after{animation:none}}
 
 /* Positions are fractions of each source image. The art components provide
    the actual frame after cover cropping and device rotation. */
 .scene-map{
- position:absolute;inset:0;z-index:1;pointer-events:none;
- --glow:#ffda95;--glass:#121426e8;--ink:#fffaf1;
- --margin:clamp(58px,5vw,82px);
+ position:absolute;inset:0;z-index:1;pointer-events:none;container-type:size;
+ --accent:#ffd494;--ink:#fff9ea;--shade:0 1px 4px #080719,0 0 9px #04031f,0 0 18px #080719;
 }
-.book .scene-map{--glow:#b52420;--glass:#fffaf4f2;--ink:#401815}
-.dusk .scene-map{--glow:#ffba82;--glass:#251733ea}
+.book .scene-map{--accent:#bb241c;--ink:#721813;--shade:0 0 3px white,0 0 7px white,0 0 12px white}
+.dusk .scene-map{--shade:0 1px 4px #320619,0 0 10px #51100b,0 0 16px #210719}
 .scene-map .spot{
+ /* The hotspot follows the object. Its caption has an independent position
+    in open sky or water, and both areas activate the same button. */
+ --anchor-x:clamp(33px,calc(var(--art-left) + var(--art-width)*var(--x)),100cqw - 33px);
+ --anchor-y:clamp(23cqh,calc(var(--art-top) + var(--art-height)*var(--y)),76cqh);
  pointer-events:auto;position:absolute;translate:-50% -50%;
- left:clamp(var(--margin),calc(var(--art-left) + var(--art-width)*var(--x)),100% - var(--margin));
- top:clamp(23%,calc(var(--art-top) + var(--art-height)*var(--y)),76%);
- width:var(--w);min-width:44px;height:var(--h);border-radius:30%;
- touch-action:manipulation;--lift:clamp(28px,6svh,80px)
+ left:var(--anchor-x);top:var(--anchor-y);width:var(--w);min-width:44px;height:var(--h);
+ touch-action:manipulation
 }
 .spot .flag{
- position:absolute;bottom:calc(50% + var(--lift));display:flex;align-items:center;gap:.42em;
- white-space:nowrap;color:var(--ink);background:var(--glass);backdrop-filter:blur(12px);
- border-radius:32px;border:1px solid color-mix(in srgb,var(--glow) 53%,transparent);
- font:600 clamp(13px,1vw,17px)/1.25 var(--font);padding:.55em .94em .55em .79em;
- box-shadow:0 4px 15px #070e292b;transition:background-color .2s,color .2s,box-shadow .2s
+ position:absolute;left:calc(50% + var(--tx) - var(--anchor-x));
+ top:calc(50% + var(--ty) - var(--anchor-y));translate:-50% -50%;
+ display:flex;align-items:center;justify-content:center;min-width:62px;min-height:44px;
+ font:650 clamp(16px,1.28vw,24px)/1.2 var(--font);letter-spacing:.12em;
+ color:var(--ink);text-shadow:var(--shade);white-space:nowrap;
+ transition:transform .25s;
 }
-.flag svg{font-size:1.36em;color:var(--glow)}
-.short-label{display:none}
-.spot:before{
- content:'';position:absolute;bottom:50%;width:1px;height:var(--lift);
- background:var(--glow);box-shadow:0 0 4px var(--glass)
+.flag:after{
+ content:'';position:absolute;top:calc(50% + .84em);width:.92em;height:2px;
+ background:var(--accent);box-shadow:var(--shade);border-radius:2px;
+ transition:width .25s
 }
-.beacon,.beacon:before{
- position:absolute;width:10px;height:10px;border:2px solid #fff;border-radius:50%;
- background:var(--glow);box-shadow:0 0 12px var(--glow)
-}
-.beacon:before{content:'';inset:-2px;background:none;border:1px solid var(--glow);box-shadow:none}
-.spot:is(:hover,:focus-visible) .flag{
- background:var(--glow);color:var(--glass);box-shadow:0 0 0 3px #ffffff54,0 4px 20px #1207293b
-}
-.spot:is(:hover,:focus-visible) svg{color:inherit}
 .scene-map .spot:focus-visible{outline:none}
-.scene-map .spot:focus-visible .flag{outline:3px solid var(--ink);outline-offset:3px}
+.scene-map .spot:focus-visible .flag{outline:2px solid currentColor;outline-offset:1px;border-radius:6px}
+.spot:is(:hover,:focus-visible) .flag:after{width:2.1em}
 @media(prefers-reduced-motion:no-preference){
- .beacon:before{animation:signal 3.5s ease-out infinite}
- .spot:nth-child(2) .beacon:before{animation-delay:-1.2s}
- .spot:last-child .beacon:before{animation-delay:-2.4s}
- @keyframes signal{0%,55%{opacity:0;scale:1}60%{opacity:1}100%{opacity:0;scale:2.8}}
+ .spot:is(:hover,:focus-visible) .flag{transform:translateY(-3px)}
 }
-/* The tower and the sun share the skyline. Lead the two outer labels
-   inward, leaving both the sun and the pagoda visible and tappable. */
-.book .spot-publications{--direction:1}
-.book .spot-experience{--direction:-1}
-.book .spot:not(.spot-my-projects) .flag{
- translate:calc((50% + 10px)*var(--direction)) 50%
-}
-.book .spot:not(.spot-my-projects):before{
- transform-origin:bottom;transform:skewX(calc(-28deg*var(--direction)))
-}
-.book .spot-publications{--x:.40;--y:.31;--w:10%;--h:20%}
-.book .spot-my-projects{--x:.61;--y:.49;--w:32%;--h:14%}
-.book .spot-experience{--x:.86;--y:.33;--w:15%;--h:24%}
-.dusk .spot-publications{--x:.47;--y:.48;--w:14%;--h:16%}
-.dusk .spot-my-projects{--x:.71;--y:.33;--w:10%;--h:22%}
-.dusk .spot-experience{--x:.85;--y:.44;--w:15%;--h:20%}
-.studio .spot-publications{--x:.13;--y:.47;--w:21%;--h:24%}
-.studio .spot-my-projects{--x:.45;--y:.58;--w:29%;--h:16%}
-.studio .spot-experience{--x:.90;--y:.42;--w:16%;--h:27%}
+.book .spot-publications{--x:.40;--y:.31;--w:10%;--h:20%;--tx:46cqw;--ty:17cqh}
+.book .spot-my-projects{--x:.61;--y:.49;--w:32%;--h:14%;--tx:62cqw;--ty:41cqh}
+.book .spot-experience{--x:.86;--y:.33;--w:15%;--h:24%;--tx:79cqw;--ty:14cqh}
+.dusk .spot-publications{--x:.47;--y:.48;--w:14%;--h:16%;--tx:47cqw;--ty:28cqh}
+.dusk .spot-my-projects{--x:.71;--y:.33;--w:10%;--h:22%;--tx:67cqw;--ty:18cqh}
+.dusk .spot-experience{--x:.85;--y:.44;--w:15%;--h:20%;--tx:86cqw;--ty:24cqh}
+.studio .spot-publications{--x:.13;--y:.47;--w:21%;--h:24%;--tx:14cqw;--ty:calc(var(--art-top) + var(--art-height)*.405)}
+.studio .spot-my-projects{--x:.45;--y:.58;--w:29%;--h:16%;--tx:48cqw;--ty:calc(var(--art-top) + var(--art-height)*.468)}
+.studio .spot-experience{--x:.90;--y:.42;--w:16%;--h:27%;--tx:86cqw;--ty:21cqh}
 @media(max-aspect-ratio:1/1),(max-width:880px){
- .scene-map{--margin:42px}
- .spot .flag{font-size:clamp(12px,3.45vw,16px);padding:.47em .8em .47em .68em;gap:.32em}
- .short-label{display:inline}
- .full-label{display:none}
- .scene-map .spot{--lift:clamp(21px,4svh,40px)}
+ .spot .flag{font-size:clamp(15px,4vw,20px)}
 }
 @media(max-aspect-ratio:1/1){
- .book .spot-publications{--x:.21;--y:.49;--w:18%;--h:14%}
- .book .spot-my-projects{--x:.49;--y:.62;--w:40%;--h:13%}
- .book .spot-experience{--x:.85;--y:.49;--w:24%;--h:14%}
- .studio .spot-publications{--x:.15;--y:.627;--w:25%;--h:10%}
- .studio .spot-my-projects{--x:.45;--y:.607;--w:32%;--h:11%}
- .studio .spot-experience{--x:.89;--y:.574;--w:20%;--h:7%}
+ .book .spot-publications{--x:.21;--y:.49;--w:18%;--h:14%;--tx:20cqw;--ty:min(35cqh,calc(var(--art-top) + var(--art-height)*.403 - 28px))}
+ .book .spot-my-projects{--x:.49;--y:.62;--w:40%;--h:13%;--tx:48cqw;--ty:calc(var(--art-top) + var(--art-height)*.545)}
+ .book .spot-experience{--x:.85;--y:.49;--w:24%;--h:14%;--tx:85cqw;--ty:min(35cqh,calc(var(--art-top) + var(--art-height)*.403 - 28px))}
+ .studio .spot-publications{--x:.15;--y:.627;--w:25%;--h:10%;--tx:16cqw;--ty:calc(var(--art-top) + var(--art-height)*.553)}
+ .studio .spot-my-projects{--x:.45;--y:.607;--w:32%;--h:11%;--tx:46cqw;--ty:calc(var(--art-top) + var(--art-height)*.527)}
+ .studio .spot-experience{--x:.89;--y:.574;--w:20%;--h:7%;--tx:81cqw;--ty:calc(var(--art-top) + var(--art-height)*.52)}
  .studio .spot-experience:after{content:'';position:absolute;top:100%;right:0;width:35%;height:100%}
- .book .spot:not(.spot-my-projects){--lift:clamp(27px,5.2svh,58px)}
 }
 @media(max-aspect-ratio:92/100){
- .dusk .spot-publications{--x:.32;--y:.55;--w:25%;--h:12%}
- .dusk .spot-my-projects{--x:.58;--y:.49;--w:15%;--h:15%}
- .dusk .spot-experience{--x:.83;--y:.56;--w:20%;--h:10%}
+ .dusk .spot-publications{--x:.32;--y:.55;--w:25%;--h:12%;--tx:23cqw;--ty:43cqh}
+ .dusk .spot-my-projects{--x:.58;--y:.49;--w:15%;--h:15%;--tx:55cqw;--ty:39cqh}
+ .dusk .spot-experience{--x:.83;--y:.56;--w:20%;--h:10%;--tx:84cqw;--ty:42cqh}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .book .spot-experience{--ty:21cqh;--tx:80cqw}
+ .book .spot-publications{--ty:20cqh}
+ .studio .spot-experience{--ty:23cqh}
+ .studio .spot-my-projects{--tx:50cqw}
+ .scene-map .flag{font-size:14px}
 }
